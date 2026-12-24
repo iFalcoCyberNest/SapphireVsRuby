@@ -89,10 +89,11 @@ export function soldier(blue,rifle){
    [.133,.193,.14],[.156,.179,.133,0,0,.7],[.265,.199,.138],[.422,.253,.156],
    [.493,.238,.128],[.536,.175,.099],[.55,.101,.087]],.79)
   form(shade,[[.14,.193,.143],[.164,.197,.149],[.365,.231,.164],[.455,.235,.145],[.505,.18,.123]],.65)
-  pad(black,0,.065,0,.212,.038,.155)
+  // The reference uniform is a fitted shirt and harness rather than a hard chest plate.
+  pad(black,0,.065,0,.165,.026,.105)
   pad(steel,0,.068,.161,.048,.026,.009)
   pad(graphite,0,.068,.172,.034,.017,.004)
-  pad(armor,0,.366,.138,.154,.103,.035)
+   pad(armor,0,.366,.138,.12,.078,.028)
   for(let j=0;j<2;j++)pad(shade,0,.295+.032*j,.174,.104,.009,.006)
   pad(graphite,0,.398,.174,.105,.04,.006)
   for(const s of sides){
@@ -130,14 +131,13 @@ export function soldier(blue,rifle){
   form(hair,[[.016,.068,.039,0,-.077],[.073,.119,.073,0,-.065],[.136,.131,.109,0,-.04],[.205,.125,.112,0,-.031]])
   for(const s of sides){
    oval(skin,.121*s,.092,0,.024,.037,.026)
-   // Wraparound tinted lenses, brow ridge and temple arms.
-   pad(black,0,0,0,.058,.032,.018,s*.11).rotateY(.34*s).translate(.058*s,.109,.127)
-   pad(0x263b4e,0,0,0,.051,.024,.013,s*.11).rotateY(.34*s).translate(.059*s,.11,.136)
-   line(0x87abc2,[s*.025,.123,.162],[s*.078,.131,.144],.002)
+   // Open face and small eyes, matching the clean illustrated character sheets.
+   oval(0x34222a,s*.058,.113,.139,.012,.009,.006)
+   line(0x6a3b35,[s*.036,.128,.142],[s*.079,.128,.142],.003)
    line(black,[s*.105,.117,.122],[s*.128,.113,-.022],.009)
-   oval(black,s*.133,.094,-.013,.031,.062,.051)
-   oval(graphite,s*.154,.095,-.013,.02,.048,.039)
-   pad(web,s*.169,.094,-.015,.007,.024,.018)
+   oval(black,s*.133,.094,-.013,.022,.042,.032)
+   oval(graphite,s*.151,.095,-.013,.014,.032,.024)
+   pad(web,s*.166,.094,-.015,.005,.018,.014)
   }
   line(black,[-.022,.118,.143],[.022,.118,.143],.009)
   line(black,[-.156,.082,.011],[-.124,.022,.109],.005)
