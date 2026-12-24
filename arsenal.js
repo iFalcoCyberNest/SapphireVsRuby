@@ -6,10 +6,10 @@ const paint='paint',trim='trim',dark='dark',iron='iron',steel='steel',shadow='sh
 const finish={
  iron:[0x424b57,.48,.52],dark:[0x282e36,.48,.43],steel:[0x505965,.38,.66],
  shadow:[0x0b0e15,.71,.18],rubber:[0x171b22,.87,.04],silver:[0x82909b,.35,.72],
- alloy:[0x424952,.54,.41],grip:[0x272b33,.76,.08],paint:[0x326295,.46,.37],
- trim:[0x6a9fc9,.37,.52],light:[0xa3fbfd,.24,.18]
+ alloy:[0x485366,.43,.51],grip:[0x272b33,.76,.08],paint:[0x266ab7,.36,.45],
+ trim:[0x73bcfa,.31,.54],light:[0xa3fbfd,.24,.18]
 }
-const red={paint:0xb53735,trim:0xf06750,light:0xffbd76}
+const red={paint:0xcd3037,trim:0xff8762,light:0xffbd76}
 function grain(){
  const w=512,data=new Uint8Array(w*w*4)
  let seed=909
@@ -30,6 +30,25 @@ function grain(){
  return t
 }
 const noise=grain()
+// Soft, additive rays leave the target visible through the firing effect.
+const flare=new T.ShaderMaterial({
+ transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+ vertexShader:`varying vec2 st;
+ void main(){
+  st=position.xy;
+  vec4 center=modelViewMatrix*vec4(0.,0.,0.,1.);
+  center.xy+=st*.156;
+  gl_Position=projectionMatrix*center;
+ }`,
+ fragmentShader:`varying vec2 st;
+ void main(){
+  float d=length(st),a=atan(st.y,st.x);
+  float spike=pow(abs(sin(a*3.+.8)),17.)*.6+pow(abs(cos(a*5.)),40.)*.25;
+  float energy=exp(-6.*d)+1.-smoothstep(.01,.2+spike,d);
+  gl_FragColor=vec4(1.,.27+.45*energy,.045+.23*energy,energy*(1.-smoothstep(.7,1.,d)));
+  #include <colorspace_fragment>
+ }`
+})
 // Bake side depth and soft contact shadows in model space, once at load time.
 // The map also shades the inside of cutouts when viewed at an angle.
 function cavityMap(groups){
@@ -93,16 +112,21 @@ function surface(key,ruby,depth){
   .replace('#include <opaque_fragment>',`
    vec3 dir=normalize(vViewPosition);
    vec3 rv=reflect(-dir,normal);
-   float fres=pow(1.-max(0.,dot(normal,dir)),3.);
+   float fres=pow(1.-clamp(dot(normal,dir),0.,1.),3.);
    vec3 sky=mix(vec3(.16,.13,.12),vec3(.75,.86,1.),smoothstep(-.12,.34,rv.y));
    float softbox=pow(max(0.,dot(rv,normalize(vec3(-.45,.9,.45)))),8.)+pow(max(0.,dot(rv,normalize(vec3(.6,.38,-.08)))),18.);
    outgoingLight+=sky*(.18+softbox*.8)*(vec3(.026+fres*.21)+diffuseColor.rgb*metalnessFactor)*(.23+1.-roughnessFactor);
+   // Narrow overhead reflections break up flat metal faces as the weapon moves.
+   float band=dot(rv,normalize(vec3(.23,.95,-.18)))+.018*(grain.g-.5);
+   float strip=exp(-abs(band-.43)*17.)+.4*exp(-abs(band+.19)*34.);
+   outgoingLight+=vec3(.68,.82,1.)*(strip*.38+fres*.24)*metalnessFactor*(1.-roughnessFactor);
    vec4 atlas=texture2D(modelAO,(art.xy*.5+vec2(420.5,210.5))/vec2(1200.,416.));
    vec2 dataAO=art.z>0.?atlas.rb:atlas.ga;
    float groove=smoothstep(1.5,15.,dataAO.x*127.5-abs(art.z));
-   float occlusion=max(dataAO.y,groove*.68);
-   outgoingLight*=1.-.74*occlusion;
-   outgoingLight+=worn*.072;
+   vec3 face=normalize(cross(dFdx(art),dFdy(art)));
+   float occlusion=max(dataAO.y,groove*.68)*mix(.2,1.,abs(face.z));
+   outgoingLight*=1.-.62*occlusion;
+   outgoingLight+=worn*.105;
    #include <opaque_fragment>
   `)
  }
@@ -136,7 +160,8 @@ const glass=new T.ShaderMaterial({
   vec2 p=vec2(st.x,st.y-195.)/59.;
   float fade=smoothstep(.57,1.04,length(p));
   float shine=smoothstep(.75,1.5,p.y-p.x);
-  gl_FragColor=vec4(mix(vec3(.06,.27,.41),vec3(.71,.92,1.),shine),.055+fade*.16+shine*.26);
+  float streak=exp(-abs(p.y-p.x*.56-.84)*15.);
+  gl_FragColor=vec4(mix(vec3(.024,.22,.29),vec3(.61,.88,1.),shine+streak*.3),.09+fade*.22+shine*.26+streak*.13);
   #include <colorspace_fragment>
  }`
 })
@@ -146,7 +171,7 @@ function stamp(value){
  const c=document.createElement('canvas');c.width=512;c.height=64
  const ctx=c.getContext('2d');ctx.fillStyle='#c1ced5';ctx.font='bold 52px monospace';ctx.textAlign='center'
  ctx.fillText(value,256,50)
- const map=new T.CanvasTexture(c)
+ const map=new T.CanvasTexture(c);map.anisotropy=8
  const mat=new T.MeshBasicMaterial({map,transparent:true,opacity:.76,depthWrite:false})
  stampCache.set(value,mat);return mat
 }
@@ -176,7 +201,7 @@ export function buildWeapon(spec,index,ruby){
   const g=new T.ExtrudeGeometry(path,{depth:depth-2*b,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:4})
   g.translate(0,0,z-depth/2+b)
   const part=add(g,mat,true)
-  if(!index&&depth>12)part.userData.coarse=new T.ExtrudeGeometry(path,{depth,bevelEnabled:false,curveSegments:1}).translate(0,0,z-depth/2)
+  if(!index&&(depth>12||Math.abs(z)>54&&depth>=4))part.userData.coarse=new T.ExtrudeGeometry(path,{depth,bevelEnabled:false,curveSegments:1}).translate(0,0,z-depth/2)
  }
  function panel(coords,d,mat,z=0,r=3,b=1,holes=[]){
   const p=polygon(coords,r);p.holes.push(...holes);shape(p,d,mat,z,b)
@@ -188,7 +213,7 @@ export function buildWeapon(spec,index,ruby){
  function screw(x,y,z,r=6){
   const s=Math.sign(z)
   disk(x,y,z,r+1,2,shadow)
-  disk(x,y,z+s*1.4,r,2,steel)
+  disk(x,y,z+s*1.4,r,2,silver)
   disk(x,y,z+s*2.6,r*.57,1,shadow,6)
  }
  function lathe(x,y,profile,mat,z=0,n=32,vertical=false){
@@ -285,6 +310,19 @@ export function buildWeapon(spec,index,ruby){
   const lip=rect(0,195,134,125,20);lip.holes.push(rect(0,195,126,117,18))
   const rim=new T.ExtrudeGeometry(lip,{depth:2,bevelEnabled:false})
   rim.rotateY(Math.PI/2).translate(-45,0,0);add(rim,steel)
+  // Inset gasket, sight hood clamps and adjustment wheel.
+  const seal=rect(0,195,125,117,19);seal.holes.push(rect(0,195,117,109,17))
+  add(new T.ExtrudeGeometry(seal,{depth:3,bevelEnabled:false}).rotateY(Math.PI/2).translate(-47,0,0),rubber)
+  two(s=>{
+   plate(-19,186,44,59,5,iron,73*s,5)
+   plate(-19,207,39,6,3,paint,76*s)
+   for(let j=0;j<4;j++)plate(-19,166+j*8,30,3,2,dark,76*s)
+   tube(-46,234,3,4,silver,s*65)
+   plate(-87,132,109,4,4,paint,69*s)
+   disk(-74,119,s*76,15,12,dark)
+   disk(-74,119,s*83,12,3,steel)
+   screw(-74,119,s*85,7)
+  })
   const lens=new T.Mesh(new T.ShapeGeometry(rect(0,195,122,115,20)),glass)
   lens.rotation.y=Math.PI/2;lens.position.set(-32,0,0);body.add(lens)
   for(let s of [-1,1]){
@@ -302,6 +340,9 @@ export function buildWeapon(spec,index,ruby){
    tube(-165,118,6,5,shadow,z)
   }
   tube(-124,148,14,34,iron)
+  tube(-142,148,12,4,shadow)
+  tube(-145,148,9,3,steel)
+  tube(-147,148,5,2,shadow)
   for(let z of [-52,52]){
    tube(-50,147,8,10,steel,z)
    tube(-56,147,4,3,light,z)
@@ -328,8 +369,28 @@ export function buildWeapon(spec,index,ruby){
   }
   tube(-348,y,63,3,shadow);hoop(-350,y,63,4,3,alloy)
   tube(-351,y,55,2,iron)
-  const optic=new T.Mesh(new T.SphereGeometry(1,36,24),new T.MeshPhysicalMaterial({color:0x2074a2,metalness:.55,roughness:.19,clearcoat:1,emissive:0x071528}))
+  const optic=new T.Mesh(new T.SphereGeometry(1,36,24),new T.ShaderMaterial({
+   vertexShader:`varying vec2 lensUV;
+    void main(){lensUV=position.zy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec2 lensUV;
+    void main(){
+     vec2 p=lensUV;
+     float r=length(p),sky=smoothstep(-.18,.35,p.y-.38*p.x);
+     vec3 c=mix(vec3(.009,.031,.072),vec3(.055,.32,.44),sky);
+     c+=vec3(.13,.45,.7)*smoothstep(.6,.92,r);
+     c+=vec3(.65,.82,1.)*exp(-22.*length((p-vec2(.36,.4))*vec2(.42,1.)));
+     gl_FragColor=vec4(c*(1.-smoothstep(.88,1.,r)),1.);
+     #include <colorspace_fragment>
+    }`
+  }))
   optic.position.set(-351,y,0);optic.scale.set(8,54,54);body.add(optic)
+  hoop(-346,y,77,5,6,paint)
+  hoop(-352,y,68,4,4,silver)
+  for(let j=0;j<36;j++){
+   const a=j*Math.PI/18
+   tube(-321,y+Math.cos(a)*71,2.6,19,steel,Math.sin(a)*71)
+   tube(-352,y+Math.cos(a)*72,1.8,j%3===0?4:2,j%3===0?trim:steel,Math.sin(a)*72)
+  }
   lathe(-25,y,[0,56,65,55,70,47,76,55,103,55,106,50,106,0],dark,0,36,true)
   for(let i=0;i<32;i++){
    const a=i*Math.PI/16
@@ -375,6 +436,19 @@ export function buildWeapon(spec,index,ruby){
   plate(287,115,29,25,17,dark);tube(271,120,5,3,light)
   plate(-232,47,11,60,65,dark,0,5)
   tube(-239,55,13,6,shadow);tube(-243,55,9,4,steel)
+  // Rear slide plate, extractor and contrasting sight inserts.
+  plate(-237,44,5,20,86,paint,0,3)
+  for(let i=0;i<6;i++)plate(-240,35+i*3.5,2,1.2,72,dark)
+  tube(-247,55,5,4,shadow)
+  two(s=>{
+   tube(-201,119,9,2,steel,36*s)
+   tube(-204,119,5,3,light,36*s)
+   plate(-180,110,49,5,4,paint,56*s)
+   panel([-45,73,-33,86,76,86,87,73],3,iron,56*s)
+   plate(18,77,92,4,3,silver,58*s)
+   for(let i=0;i<3;i++)plate(-127+i*17,66,9,5,2,trim,57*s)
+  })
+  for(let i=0;i<7;i++)plate(-150+i*14,106,5,3,42,dark)
   two(s=>text('P9-B  /  09',110,53,s*58,144))
  }else if(long){
   tube(910,29,24,1023,iron)
@@ -435,7 +509,17 @@ export function buildWeapon(spec,index,ruby){
    }
    rail(-214,465,93,27)
    hoop(-154,169,42,12,26,dark)
+   hoop(-168,169,39,4,4,steel)
+   hoop(-171,169,34,3,3,paint)
    plate(-154,128,66,42,99,iron,0,6)
+   two(s=>{
+    disk(-153,129,54*s,17,12,dark)
+    screw(-153,129,61*s,10)
+    tube(-188,132,6,5,steel,s*34)
+    plate(-154,111,68,5,6,paint,s*49)
+    plate(-249,87,51,8,12,steel,s*34)
+   })
+   for(let i=0;i<6;i++)plate(-189,116+i*4,4,2,44,dark)
    plate(455,131,29,56,14,dark);tube(440,153,5,4,light)
    two(s=>plate(452,134,27,61,10,dark,37*s))
   }else{
@@ -474,6 +558,17 @@ export function buildWeapon(spec,index,ruby){
    plate(629,120,90,20,84,dark)
    tube(653,133,16,56,iron)
    plate(-226,119,65,18,80,dark)
+   plate(-226,129,54,6,72,iron)
+   plate(-226,134,19,5,68,paint)
+   for(let z of [-28,28]){
+    tube(-259,118,6,4,steel,z)
+    tube(-262,118,3,3,shadow,z)
+   }
+   for(let s of [-1,1]){
+    disk(-224,121,s*43,13,9,steel)
+    screw(-224,121,s*49,8)
+    plate(411,78,531,4,3,trim,54*s)
+   }
   }
   panel([-280,-41,128,-38,138,-119,-27,-141,-46,-86,-226,-86],107,iron,0,6,2)
   plate(55,-130,174,17,112,dark,0,5)
@@ -506,6 +601,20 @@ export function buildWeapon(spec,index,ruby){
    screw(-262,-24,60*s)
    plate(-276,47,45,24,34,dark,s*68,4)
    for(let j=0;j<5;j++)plate(-293+j*8,47,3,20,4,steel,85*s)
+   // A stepped receiver shoulder and recessed control markings on both sides.
+   panel([-245,66,-217,78,87,78,104,65],5,paint,57*s,3)
+   plate(-65,74,264,2,2,trim,60*s)
+   plate(-25,30,95,14,2,iron,70*s)
+   plate(-52,36,34,3,2,silver,72*s)
+   for(let j=0;j<3;j++){
+    const x=-230+j*14
+    panel([x,-3,x+7,-3,x+16,12,x+9,12],3,j===0?trim:paint,65*s)
+   }
+   plate(-139,14,101,2,2,silver,64*s)
+   screw(-214,45,s*63,7);screw(32,49,s*64,6)
+   tube(-304,46,11,10,dark,s*70)
+   tube(-310,46,8,4,steel,s*70)
+   tube(-313,46,5,3,shadow,s*70)
    text(smg?'E-7   /   07':'AR-X4   /   04',-143,29,65*s,133)
   })
  }
@@ -515,8 +624,8 @@ export function buildWeapon(spec,index,ruby){
   const mesh=new T.Mesh(mergeGeometries(geos),surface(key,ruby,depth))
   body.add(mesh)
  }
- const flash=new T.Mesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xffcf83}))
- flash.position.set(0,pistol?.054:.03,spec.tip-.056);flash.scale.set(.075,.075,.153);flash.visible=false;model.add(flash)
+ const flash=new T.Mesh(new T.PlaneGeometry(2,2),flare)
+ flash.position.set(0,pistol?.054:.03,spec.tip-.056);flash.visible=false;model.add(flash)
  // Distant actors use the same silhouette with small details and bevels omitted.
  let distant
  if(index===0){
@@ -524,7 +633,7 @@ export function buildWeapon(spec,index,ruby){
   for(const [key,geos] of groups)for(const g of geos){
    g.computeBoundingBox()
    const size=g.boundingBox.getSize(new T.Vector3())
-   if(Math.max(...size)<68)continue
+   if(Math.max(...size)<41)continue
    const coarse=g.userData.coarse
    if(!coarse)continue
    const geom=coarse.index?coarse.toNonIndexed():coarse
@@ -536,8 +645,8 @@ export function buildWeapon(spec,index,ruby){
    delete g.userData.coarse
   }
   distant=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.62}))
-  distant.scale.set(.000447,.000447,.00052);distant.rotation.y=-Math.PI/2
-  distant.position.set(-.09,-.009,.32)
+  distant.scale.set(.00049,.00049,.00056);distant.rotation.y=-Math.PI/2
+  distant.position.set(-.09,-.009,.38)
   distant.userData.weapon=true
  }
  return {model,flash,body,distant}

@@ -1,5 +1,6 @@
 import {meridian,laneRoutes,drawPlan} from './meridian.js'
 import {buildWeapon} from './arsenal.js'
+import {soldier as buildSoldier,contour} from './soldiers.js'
 import * as T from 'three'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 const $=id=>document.getElementById(id), V=T.Vector3, scene=new T.Scene(),cam=new T.PerspectiveCamera(69,1,.02,160),r=new T.WebGLRenderer({antialias:true})
@@ -319,11 +320,27 @@ function fitGloves(){
   arm.position.set(s*(sidearm?.062:.059),support?-.088:sidearm?-.177:-.17,z)
   const e=[s*(support?.385:.251),support?-.409:-.37,.55]
   const at=t=>e.map(v=>v*t)
-  joint(at(.07),at(.96),.071,.109,sleeve)
+  // Tapered fabric and staggered folds from cuff to elbow.
+  const length=Math.hypot(...e)
+  const sleeveMesh=mesh(0,0,0,1,1,1,sleeve,contour([
+   [.09,.07,.072],[.18,.077,.075],[.21,.079,.082],[.23,.087,.085],
+   [.25,.082,.081],[.28,.09,.087],[.34,.085,.089],[.38,.097,.091],
+   [.4,.09,.088],[.47,.1,.099],[.62,.104,.105],[.98,.117,.111]
+  ].map(([t,x,z])=>[t*length,x,z]),.86,24))
+  const uv=[]
+  for(let i=0;i<sleeveMesh.geometry.attributes.position.count;i++)
+   uv.push(i%24/24,sleeveMesh.geometry.attributes.position.getY(i))
+  sleeveMesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  sleeveMesh.quaternion.setFromUnitVectors(new V(0,1,0),new V(...e).normalize())
+  sleeveMesh.material=material(sleeve,'fabric')
   joint(at(.07),at(.19),.078,.085,cuff)
   joint(at(.1),at(.15),.085,.084,leather)
   joint(at(.154),at(.163),.086,.086,pad)
-  for(let j=0;j<4;j++)joint(at(.211+j*.055),at(.242+j*.055),.084+j*.002,.082+j*.002,sleeve)
+  joint(at(.187),at(.197),.086,.086,ruby?0xe5514c:0x4095df)
+  joint(at(.296),at(.302),.09,.091,cuff)
+  const band=at(.132)
+  mesh(band[0]+s*.05,band[1]+.036,band[2]+.046,.083,.062,.036,leather,bevel).rotation.set(.5,s*.35,.32)
+  for(let j=-1;j<2;j++)mesh(band[0]+s*.058,band[1]+.045+j*.013,band[2]+.069+j*.006,.046,.005,.004,pad,bevel).rotation.z=.32
   mesh(0,0,0,.065,.073,.106,leather).rotation.x=.4
   mesh(.047*s,-.004,.021,.031,.054,.067,cuff).rotation.x=.43
   mesh(.063*s,.006,.012,.016,.038,.053,leather).rotation.x=.43
@@ -340,6 +357,10 @@ function fitGloves(){
   const thumb=support?[s*.022,.098,-.065]:[s*.012,.078,-.048]
   joint([s*.042,.023,.026],thumb,.035,.024,leather)
   mesh(...thumb,.027,.024,.044,pad).rotation.x=.38
+  if(support){
+   for(let j=0;j<3;j++)mesh(s*.042,.045+.013*j,-.013-j*.011,.017,.011,.032,leather).rotation.x=.64
+   mesh(s*.033,.098,-.06,.018,.018,.029,cuff).rotation.x=.38
+  }
   mesh(s*.04,.041,-.017,.025,.024,.046,cuff).rotation.x=.68
  }
 }
@@ -381,94 +402,7 @@ function spawn(){
 }
 spawn()
 let bots=[]
-function soldier(blue){
- const model=new T.Group(),body=new T.Group(),arms=new T.Group()
- model.add(body);body.add(arms)
- body.position.y=.91;arms.position.y=.49
- const cloth=blue?0x2b6cb0:0xe53e3e,shade=blue?0x1b365d:0x982c2c,
- trim=blue?0x4299e1:0xff6969,skin=0xe9a77b,leather=0x342b2c,steel=0x2d3748
- const B=(...a)=>part(body,...a),A=(...a)=>part(arms,...a)
- function link(parent,a,b,width,color){
-  const v=new V(...a),u=new V(...b),mid=v.clone().lerp(u,.5)
-  let mesh=part(parent,...mid.toArray(),width,v.distanceTo(u)*.59,width,color,round)
-  mesh.quaternion.setFromUnitVectors(new V(0,1,0),u.sub(v).normalize())
-  return mesh
- }
- B(0,.04,0,.206,.16,.145,cloth,round)
- B(0,.293,0,.244,.345,.164,cloth,round)
- B(0,.164,0,.20,.18,.143,cloth,round)
- B(0,.06,0,.207,.047,.15,leather,round)
- B(0,.063,.15,.085,.053,.017,steel)
- B(0,.48,.148,.014,.155,.018,shade)
- B(0,.575,0,.084,.115,.083,skin,round)
- B(0,.72,.014,.129,.167,.134,skin,round)
- B(0,.667,.055,.102,.098,.1,skin,round)
- B(0,.695,.149,.021,.033,.026,skin,round)
- B(0,.648,.153,.056,.008,.006,leather)
- B(0,.762,-.026,.141,.148,.127,leather,round)
- for(let s of [-1,1]){
-  B(.052*s,.739,.14,.046,.011,.008,leather).rotation.z=s*.19
-  B(.05*s,.72,.14,.022,.012,.009,black)
-  B(.13*s,.706,.01,.028,.046,.036,skin,round)
-  B(.09*s,.545,.09,.078,.018,.083,shade,round).rotation.z=-s*.52
-  B(.179*s,.078,0,.088,.109,.17,steel)
- }
- B(-.148,.718,0,.035,.063,.053,steel,round)
- link(body,[-.15,.7,.02],[-.078,.644,.158],.009,black)
- B(0,.803,0,.15,.03,.148,shade,round)
- B(blue?0:.027,.845,0,blue?.15:.182,blue?.113:.084,.155,cloth,round).rotation.z=blue?0:-.28
- if(blue){
-  B(0,.804,.15,.15,.015,.118,shade,round)
-  B(0,.85,.145,.102,.049,.012,shade)
- }else B(-.065,.857,.139,.031,.038,.012,0xffb443,round)
- const head=new T.Group(),grip=new T.Group()
- head.position.y=.61
- for(const m of [...body.children])if(m.position.y>.56){
-  head.add(m);m.position.y-=.61
- }
- body.add(head,grip)
- const legs=[]
- for(let s of [-1,1]){
-  const leg=new T.Group();model.add(leg);legs.push(leg)
-  leg.position.set(.11*s,.91,0)
-  const L=(...a)=>part(leg,...a)
-  link(leg,[0,0,0],[.08*s,-.43,.073],.114,cloth)
-  L(.127*s,-.235,.015,.073,.178,.142,shade)
-  link(leg,[.08*s,-.39,.07],[.14*s,-.77,-.025],.086,cloth)
-  L(.08*s,-.435,.119,.085,.105,.064,shade,round)
-  L(.14*s,-.77,-.02,.08,.12,.09,leather,round)
-  L(.14*s,-.85,.033,.084,.064,.155,leather,round)
-  L(.14*s,-.89,.033,.159,.04,.25,black)
-  const knee=new T.Group();knee.position.set(.08*s,-.43,.073)
-  for(const m of leg.children.slice(2)){
-   knee.add(m);m.position.sub(knee.position)
-  }
-  leg.add(knee);leg.userData.knee=knee
-  link(grip,[s*.19,.49,0],[s*.24,.73,.08],.087,cloth)
-  link(grip,[s*.24,.73,.08],[s*.19,1.01,.26],.071,cloth)
-  part(grip,s*.19,1.01,.26,.075,.065,.098,steel,round)
-  let elbow=[s*.30,-.218,.126],wrist=s>0?[.09,-.084,.45]:[-.09,-.091,.216]
-  link(arms,[s*.19,.01,0],elbow,.097,cloth)
-  A(s*.247,-.075,.122,.095,.104,.027,shade)
-  A(s*.247,-.075,.139,.056,.052,.01,trim).rotation.z=.785
-  link(arms,elbow,wrist,.078,cloth)
-  A(...wrist,.071,.072,.086,steel,round)
- }
- const support=new T.Group()
- body.add(support)
- link(support,[.19,.49,0],[.47,.34,0],.09,cloth)
- link(support,[.47,.34,0],[.77,.21,.03],.072,cloth)
- part(support,.77,.21,.03,.074,.058,.099,steel,round)
- support.visible=false
- grip.visible=false
- const supportHand=link(arms,[.116,-.09,.46],[-.08,-.054,.51],.049,steel)
- arms.add(arsenals[blue?0:1][0].distant.clone())
- const burst=A(-.09,0,.81,.057,.054,.124,0xffb52a,round)
- burst.visible=false
- burst.userData.weapon=true
- model.userData={supportHand,legs,body,arms,burst,head,grip,support}
- return model
-}
+function soldier(blue){return buildSoldier(blue,arsenals[blue?0:1][0].distant)}
 function pose(model,t,stride,aim,recoil){
  const {legs,body,arms,burst}=model.userData
  legs.forEach((leg,i)=>{
@@ -661,10 +595,11 @@ function animateRuby(model,mode,u,t,aim,recoil){
  const climbing=mode==='hang'||mode==='climb'
  const bracing=mode==='vault'&&wave>.43
  model.userData.support.visible=bracing
- for(let i=5;i<10;i++)arms.children[i].visible=!bracing
  model.userData.supportHand.visible=!bracing
  grip.visible=climbing;arms.visible=!climbing
- if(mode==='sprint'){
+ if(mode==='aim'){
+  height=.89;lean=.1;thigh=[-.225,.085];bend=[.24,.055]
+ }else if(mode==='sprint'){
   height=.83+.045*Math.abs(step);lean=.32
   thigh=[-.32+step*.75,-.32-step*.75];bend=[.58+.45*step,.58-.45*step]
  }else if(mode==='mount'){
@@ -695,17 +630,17 @@ function animateRuby(model,mode,u,t,aim,recoil){
  model.updateMatrixWorld(true)
 }
 // Test the moving body parts, excluding the rifle and muzzle flash.
-const localRay=new T.Ray(),inverse=new T.Matrix4()
+// Moving sections are batched, so test their surfaces instead of their combined boxes.
+const hitRay=new T.Raycaster(),impacts=[]
 function rubyHit(model,limit){
+ hitRay.ray.copy(ray);hitRay.far=limit
  model.traverseVisible(m=>{
-  if(!m.isMesh||m.parent===model.userData.arms&&m.userData.weapon)return
-  const g=m.geometry
-  if(!g.boundingBox)g.computeBoundingBox()
-  localRay.copy(ray).applyMatrix4(inverse.copy(m.matrixWorld).invert())
-  if(localRay.intersectBox(g.boundingBox,tmp))
-   limit=Math.min(limit,tmp.applyMatrix4(m.matrixWorld).distanceTo(ray.origin))
+  if(!m.isMesh||m.userData.weapon)return
+  impacts.length=0
+  m.raycast(hitRay,impacts)
+  for(const impact of impacts)hitRay.far=Math.min(hitRay.far,impact.distance)
  })
- return limit
+ return hitRay.far
 }
 
 // The round owns one objective. A dropped case stays in play until a Raider recovers it.
@@ -878,6 +813,8 @@ function resetRound(){
  buying=true;buyRemaining=BUY_TIME;utility={smoke:0,flash:0,fire:0}
  spawn();keys={};fire=false;watching=null;between=0;elapsed=0;clock=ROUND;outcome='';notice=0
  $('status').textContent='';$('result').hidden=true
+ // The buy phase freezes movement, so sync the camera to the new spawn now.
+ move(0)
  planSite=(score[0]+score[1])%2
  const ranks=[0,0]
  for(const a of bots){
@@ -1303,7 +1240,7 @@ onkeydown=e=>{
   if(e.code==='Escape'){closeCodePanel();return}
   return
  }
- if(buying){
+ if(active&&buying){
   if(e.code==='KeyB'||e.code==='Escape')closeBuy()
   return
  }

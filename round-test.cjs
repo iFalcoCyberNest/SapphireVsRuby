@@ -9,6 +9,25 @@ const {chromium}=require('playwright')
  page.on('console',e=>{if(e.type()==='log')console.log(e.text())})
  const demo=`
  function check(v,label){if(!v)throw Error(label)}
+ function verifySoldiers(){
+  for(const actor of bots[0].uniforms){
+   const {head,arms,grip,supportHand}=actor.userData
+   for(const mode of ['aim','mount','prone','vault','hang','climb']){
+    animateRuby(actor,mode,.5,0,0,0)
+    const climbing=mode==='hang'||mode==='climb'
+    check(arms.visible!==climbing&&grip.visible===climbing,'arm pose '+mode)
+    check(supportHand.visible===(mode!=='vault'),'support hand '+mode)
+    const center=head.localToWorld(new V(0,.1,.02))
+    ray.set(center.clone().add(new V(0,0,3)),new V(0,0,-1))
+    check(rubyHit(actor,5)<3,'head hit '+mode)
+    check(rubyHit(actor,1)===1,'cover blocked '+mode)
+    ray.origin.x+=2
+    check(rubyHit(actor,5)===5,'clear miss '+mode)
+   }
+   animateRuby(actor,'aim',0,0,0,0)
+  }
+  console.log('Both soldier rigs and hit detection passed')
+ }
  function verifyBuyPhase(){
   active=true;credits=8500;resetRound()
   check(buying&&buyRemaining===BUY_TIME&&credits===8500,'buy phase')
@@ -69,7 +88,7 @@ const {chromium}=require('playwright')
    check(bomb.planted&&outcome==='BOMB DEFUSED','AI objective navigation')
   }
  }
- verifyBuyPhase();verifyRoundRules();trial('Meridian');switchArena();trial('Solara')
+ verifySoldiers();verifyBuyPhase();verifyRoundRules();trial('Meridian');switchArena();trial('Solara')
  score[0]=4;resetRound();tickObjective(121)
  check(over&&score[0]===5,'match complete')
  let combatSeed=345

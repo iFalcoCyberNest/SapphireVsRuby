@@ -52,7 +52,9 @@ npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). The source entry point is `index.html`. Gameplay and bots live in `game.js`, the Meridian map in `meridian.js`, and the weapon models in `arsenal.js`.
+Open [localhost:3000](http://localhost:3000). The source entry point is `index.html`. Gameplay and bots live in `game.js`, the Meridian map in `meridian.js`, the soldier models in `soldiers.js`, and the weapons in `arsenal.js`.
+
+View the [soldier lineup](Soldiers.jpg) and the [Sapphire](Armory.png) and [Ruby](RubyArmory.png) weapons. To refresh these previews after building, run `node lineup.cjs`, `node weapons.cjs`, and `node weapons.cjs --ruby`.
 
 Run `npm run build` to regenerate the standalone `Overhang.html`. On Linux with Chromium at `/usr/bin/chromium`, run `npm run test:rounds` to check round rules, bot navigation, and match completion on Meridian and Solara. Run `node traversal.cjs` to check routes, stairs, and window traversal.
 

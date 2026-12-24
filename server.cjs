@@ -1,5 +1,5 @@
 const fs=require('fs')
-const files=['index.html','game.js','arsenal.js','meridian.js','node_modules/three/build/three.module.js','node_modules/three/examples/jsm/utils/BufferGeometryUtils.js','node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2','node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2']
+const files=['index.html','game.js','arsenal.js','soldiers.js','meridian.js','node_modules/three/build/three.module.js','node_modules/three/examples/jsm/utils/BufferGeometryUtils.js','node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2','node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2']
 require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
  const file=path==='/'?'index.html':path.slice(1)

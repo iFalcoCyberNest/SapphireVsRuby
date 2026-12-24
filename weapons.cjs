@@ -11,7 +11,7 @@ const {chromium}=require('playwright')
   onkeydown({code:'KeyT'})
   if(!ruby||bots.some(b=>b.model!==b.uniforms[+!b.red]))throw Error('switch')
  }
- move(0);active=true
+ move(0);started=true;active=true;closeBuy()
  for(let i=0;i<4;i++){
   onkeydown({code:'Digit'+(i+1),key:String(i+1)})
   cd=0;fire=true;shoot()
@@ -42,7 +42,7 @@ const {chromium}=require('playwright')
  document.title='Passed'
  `
  await page.setContent(require('fs').readFileSync('Overhang.html','utf8').replace('frame(last)',()=>ruby?demo.replace('SAPPHIRE SOLDIERS','RUBY RAIDERS').replaceAll('#2065a1','#bc2938').replaceAll('#2467ab','#bc2938'):demo))
- await page.waitForFunction(()=>document.title==='Passed',null,{timeout:10000})
+ await page.waitForFunction(()=>document.title==='Passed',null,{timeout:30000})
  await page.screenshot({path:ruby?'RubyArmory.png':'Armory.png'})
  await browser.close()
 })()
