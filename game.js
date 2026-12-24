@@ -710,8 +710,10 @@ function rubyHit(model,limit){
 
 // The round owns one objective. A dropped case stays in play until a Raider recovers it.
 const player={name:'YOU',get red(){return ruby},get pos(){return p},get hp(){return hp},set hp(v){hp=v}}
-const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=5,DEFUSE=5,CODE_LENGTH=4,CODE_TIME=5
+const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=5,DEFUSE=5,CODE_LENGTH=4,CODE_TIME=5,BUY_TIME=25
 let started=false,between=0,elapsed=0,outcome='',sites,siteRadius,planSite,watching=null,navigation,codePanel=null
+let credits=8500,buying=false,buyRemaining=0,utility={smoke:0,flash:0,fire:0},grenades=[],flashFx=0
+const utilityFx=new T.Group();scene.add(utilityFx)
 let bomb
 const playing=()=>active&&!between&&hp>0&&!over
 const teamCount=red=>roster.filter(a=>a.red===red&&a.hp>0).length
@@ -740,6 +742,50 @@ function updateDeviceScreen(text='ARM',state='idle'){
  phoneTexture.needsUpdate=true
 }
 updateDeviceScreen()
+function grenadeColor(type){return ruby?({smoke:0x9b2c2c,flash:0xe53e3e,fire:0xff4d4d}[type]):({smoke:0x1b365d,flash:0x2b6cb0,fire:0x4299e1}[type])}
+function useUtility(type){
+ if(!playing()||buying||utility[type]<=0)return
+ utility[type]--
+ const dir=cam.getWorldDirection(new V());dir.y=0;if(dir.lengthSq()<.01)dir.set(0,0,-1);dir.normalize()
+ const pos=p.clone().addScaledVector(dir,Math.min(8,3.2+Math.max(0,p.y)*1.6));pos.y=0
+ const material=new T.MeshBasicMaterial({color:grenadeColor(type),transparent:true,opacity:type==='smoke'?.25:.8,depthWrite:false})
+ const mesh=new T.Mesh(new T.SphereGeometry(type==='smoke'?1.7:.65,18,12),material);mesh.position.copy(pos);mesh.scale.y=type==='smoke'?.8:.16;utilityFx.add(mesh)
+ const life=type==='smoke'?12:5;grenades.push({type,pos,mesh,life,max:life})
+ if(type==='flash'){flashFx=1;message('FLASH OUT');sound(1050)}else message(type==='smoke'?'SMOKE DEPLOYED':'FIRE DEPLOYED')
+}
+function updateUtilities(dt){
+ flashFx=Math.max(0,flashFx-dt);$('flashFx').style.opacity=flashFx?Math.min(1,flashFx*2):0
+ for(let i=grenades.length-1;i>=0;i--){
+  const g=grenades[i];g.life-=dt
+  if(g.type==='fire'){
+   for(const a of roster)if(a.hp>0&&a.pos.distanceTo(g.pos)<2.1){a.hp-=dt*18;if(a.hp<=0)takeDown(a)}
+  }
+  if(g.life<=0){utilityFx.remove(g.mesh);g.mesh.material.dispose();grenades.splice(i,1)}
+  else if(g.type==='smoke')g.mesh.material.opacity=.11+.14*Math.min(1,g.life/2)
+ }
+}
+function inSmoke(a,b){return grenades.some(g=>g.type==='smoke'&&g.pos.distanceTo(a.pos)<2.2&&g.pos.distanceTo(b.pos)<2.2)}
+function updateBuyHUD(){
+ const panel=$('buyMenu');panel.hidden=!active||!buying
+ if(panel.hidden)return
+ const t=Math.max(0,Math.ceil(buyRemaining));$('buyClock').textContent='0:'+String(t).padStart(2,'0');$('buyCredits').textContent='$'+credits.toLocaleString()
+ $('smokeCount').textContent=utility.smoke;$('flashCount').textContent=utility.flash;$('fireCount').textContent=utility.fire
+}
+function closeBuy(){if(!buying)return;buying=false;$('buyMenu').hidden=true;message('BUY PHASE ENDED')}
+function buyWeapon(next){
+ if(!buying)return
+ const price=[2900,1200,0,4500][next]
+ if(next>0&&credits<price){message('INSUFFICIENT CREDITS');return}
+ if(next>0)credits-=price
+ equip(next);ammo=kit[next].mag;magazines[next]=ammo;message(kit[next].name+' PURCHASED')
+ updateBuyHUD()
+}
+function buyUtility(type){
+ if(!buying)return
+ const price={smoke:300,flash:200,fire:450}[type]
+ if(credits<price){message('INSUFFICIENT CREDITS');return}
+ credits-=price;utility[type]++;message(type.toUpperCase()+' GRENADE PURCHASED');updateBuyHUD()
+}
 
 // Walkable ground graph shared by bots. Route searches are cached per destination.
 function groundGraph(){
@@ -827,6 +873,8 @@ function configureMap(){
 }
 function resetRound(){
  closeCodePanel()
+ for(const g of grenades){utilityFx.remove(g.mesh);g.mesh.material.dispose()};grenades=[];flashFx=0
+ buying=true;buyRemaining=BUY_TIME;utility={smoke:0,flash:0,fire:0}
  spawn();keys={};fire=false;watching=null;between=0;elapsed=0;clock=ROUND;outcome='';notice=0
  $('status').textContent='';$('result').hidden=true
  planSite=(score[0]+score[1])%2
@@ -925,6 +973,7 @@ function finishRound(red,reason){
  closeCodePanel();releaseUse();fire=aiming=false;zoom=0;keys={};between=4
  outcome=reason
  const won=ruby===red
+ credits+=won?3500:1900
  over=score[+red]===WIN
  $('result').hidden=false
  $('result').innerHTML='<small>'+(red?'RUBY RAIDERS':'SAPPHIRE SOLDIERS')+' · '+reason+'</small><strong>'+(over?(won?'MATCH VICTORY':'MATCH DEFEAT'):(won?'ROUND WON':'ROUND LOST'))+'</strong>'
@@ -1021,7 +1070,7 @@ function headOf(a){
 }
 function clearSight(a,b){
  const from=headOf(a),v=headOf(b).clone().sub(from),d=v.length()
- return d<34&&obstruction(from,v.normalize())>=d-.02
+ return d<34&&!inSmoke(a,b)&&obstruction(from,v.normalize())>=d-.02
 }
 function chooseTarget(a){
  let best=null,range=Infinity
@@ -1163,7 +1212,7 @@ $('floorPlan').onclick=showPlan
 function pause(){
  $('floorPlan').hidden=true;$('options').hidden=started&&!over
  if(bomb.user===player)releaseUse()
- active=false;aiming=false;fire=false;keys={};$('menu').hidden=false;$('start').textContent=over?'REMATCH  ›':'RESUME  ›'
+ active=false;buying=false;$('buyMenu').hidden=true;aiming=false;fire=false;keys={};$('menu').hidden=false;$('start').textContent=over?'REMATCH  ›':'RESUME  ›'
  document.exitPointerLock?.()
 }
 $('start').onclick=()=>{
@@ -1173,6 +1222,13 @@ $('start').onclick=()=>{
  $('teams').hidden=$('guide').hidden=true;active=true;$('menu').hidden=true;audio??=new AudioContext()
  document.body.requestPointerLock?.()?.catch(()=>{})
 }
+$('buyPistol').onclick=()=>buyWeapon(2)
+$('buySmg').onclick=()=>buyWeapon(1)
+$('buyRifle').onclick=()=>buyWeapon(0)
+$('buySniper').onclick=()=>buyWeapon(3)
+$('buySmoke').onclick=()=>buyUtility('smoke')
+$('buyFlash').onclick=()=>buyUtility('flash')
+$('buyFire').onclick=()=>buyUtility('fire')
 document.onpointerlockchange=()=>{if(!document.pointerLockElement&&active)pause()}
 onblur=()=>{if(active)pause()}
 // Inspection reuses gameplay meshes without modifying the equipped slot or ammunition.
@@ -1246,6 +1302,10 @@ onkeydown=e=>{
   if(e.code==='Escape'){closeCodePanel();return}
   return
  }
+ if(buying){
+  if(e.code==='KeyB'||e.code==='Escape')closeBuy()
+  return
+ }
  if(e.code==='KeyV'){$('floorPlan').hidden=true;toggleStudio();return}
  if(inspection.open){
   if(e.code==='Escape')toggleStudio()
@@ -1265,6 +1325,9 @@ onkeydown=e=>{
  }
  if(e.code==='Escape'&&active)pause()
  if(['1','2','3'].includes(e.key)&&!active&&(!started||over)){hero=+e.key-1;spawn();message(heroes[hero][0]);return}
+ if(e.code==='Digit5')useUtility('smoke')
+ if(e.code==='Digit6')useUtility('flash')
+ if(e.code==='Digit7')useUtility('fire')
  if(playing()){keys[e.code]=true;action(e.code)}
 }
 onkeyup=e=>{keys[e.code]=false;if(e.code==='KeyG'&&codePanel?.phase==='active')closeCodePanel();if(e.code==='Tab')$('floorPlan').hidden=true}
@@ -1288,6 +1351,9 @@ function frame(now){
  let h=heroes[hero]
  if(between){
   if(!over&&(between-=dt)<=0)resetRound()
+ }else if(buying){
+  buyRemaining-=dt
+  if(buyRemaining<=0)closeBuy()
  }else{
   elapsed+=dt;cd-=dt;ability-=dt;buff-=dt;damage-=dt;hit-=dt
   if((notice-=(dt||.016))<=0)$('status').textContent=''
@@ -1297,6 +1363,7 @@ function frame(now){
   for(const a of bots)bot(a,dt)
   if(dt>0)tickObjective(dt)
  }
+ updateUtilities(buying?0:dt);updateBuyHUD()
  spectator();displayBots();updateObjectiveHUD()
  let t=Math.max(0,Math.ceil(clock))
  $('time').textContent=String(Math.floor(t/60)).padStart(2,0)+':'+String(t%60).padStart(2,0)

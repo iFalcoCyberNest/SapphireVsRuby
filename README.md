@@ -1,6 +1,4 @@
-# SapphireVsRuby
-Hero shooter game idea
-
+# Sapphire Vs Ruby
 
 **Sapphire Vs Ruby is an AI-assisted game using GPT 6.3 Astra.**
 
@@ -15,6 +13,8 @@ In this first-person hero shooter, every hero can mount a weapon on cover, climb
 3. Choose a hero with **1–3**, switch sides with **T**, then click **Play**. Use a mouse and keyboard.
 
 The default match is **5v5 Plant & Defuse** on [Meridian](Map.png). You play with four AI teammates against five AI opponents. Each player has one life per round. The first team to win five rounds wins the match.
+
+Each round opens with a 25-second buy phase. Start with $8,500, purchase a rifle, SMG, pistol, sniper rifle, or team-colored utility. Winning awards $3,500 and losing awards $1,900. Smoke blocks sight, flash briefly blinds the screen, and fire damages players inside its area.
 
 ## Play the objective
 
@@ -36,6 +36,9 @@ The default match is **5v5 Plant & Defuse** on [Meridian](Map.png). You play wit
 | Fire, aim, reload | Left mouse, right mouse, R |
 | Select rifle, SMG, pistol, or sniper rifle | 1–4 or mouse wheel |
 | Activate Overdrive, Armor, or Heal | Q |
+| Open the buy menu during buy phase | B |
+| Buy a weapon or utility | Click a buy card |
+| Deploy smoke, flash, or fire grenade | 5, 6, or 7 |
 | Arm or defuse the phone | Hold G near the objective |
 | View Meridian map, controls, or armory | Tab, H, V |
 | Pause | Esc |

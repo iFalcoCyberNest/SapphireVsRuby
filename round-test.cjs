@@ -9,6 +9,15 @@ const {chromium}=require('playwright')
  page.on('console',e=>{if(e.type()==='log')console.log(e.text())})
  const demo=`
  function check(v,label){if(!v)throw Error(label)}
+ function verifyBuyPhase(){
+  active=true;credits=8500;resetRound()
+  check(buying&&buyRemaining===BUY_TIME&&credits===8500,'buy phase')
+  buyWeapon(1);check(slot===1&&credits===7300,'smg purchase')
+  buyUtility('smoke');buyUtility('flash');buyUtility('fire')
+  check(utility.smoke===1&&utility.flash===1&&utility.fire===1&&credits===6350,'utility purchase')
+  closeBuy();useUtility('smoke');check(grenades.some(g=>g.type==='smoke'),'smoke deploy')
+  active=false;credits=8500;resetRound()
+ }
  function verifyRoundRules(){
   check(teamCount(true)===5&&teamCount(false)===5&&bots.length===9,'5v5')
   changeTeam()
@@ -60,7 +69,7 @@ const {chromium}=require('playwright')
    check(bomb.planted&&outcome==='BOMB DEFUSED','AI objective navigation')
   }
  }
- verifyRoundRules();trial('Meridian');switchArena();trial('Solara')
+ verifyBuyPhase();verifyRoundRules();trial('Meridian');switchArena();trial('Solara')
  score[0]=4;resetRound();tickObjective(121)
  check(over&&score[0]===5,'match complete')
  let combatSeed=345
