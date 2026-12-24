@@ -103,7 +103,7 @@ button:hover{background:white}
 #codePanel.defuse .phone{border-color:#58b9ff;box-shadow:0 18px 55px #000b,0 0 0 5px #103866}
 #codePanel.arm .screen{border-color:#ff5368;color:#ff8b98;box-shadow:inset 0 0 18px #3d0911}
 #codePanel.defuse .screen{border-color:#58b9ff;color:#a9ddff;box-shadow:inset 0 0 18px #082b52}
-#buyMenu{position:absolute;inset:0;z-index:11;padding:24px 3%;background:#071223f5;pointer-events:auto;overflow:auto}
+#buyMenu{position:absolute;inset:0;z-index:11;padding:20px 3%;background:#071223;pointer-events:auto;overflow:auto}
 #buyMenu[hidden]{display:none}
 #buyMenu .buyHeader{display:flex;justify-content:space-between;align-items:center;font:700 18px s;color:#d9e8f5}
 #buyMenu .buyHeader strong{font:italic 30px b;color:#dfff52}
@@ -113,26 +113,40 @@ button:hover{background:white}
 #buyMenu .buyCard,#buyMenu .utilityCard{padding:14px;background:linear-gradient(#152943,#0b1728);border:1px solid #375a79;border-radius:8px;color:white;text-align:left;cursor:pointer;clip-path:none}
 #buyMenu .buyCard:hover,#buyMenu .utilityCard:hover{border-color:#c7f14e;background:#1c3853}
 #buyMenu .buyCard small,#buyMenu .utilityCard small{color:#9db7ce;letter-spacing:1px}
-#buyMenu .buyCard strong{display:block;font:italic 21px b;margin:4px 0 12px}
 #buyMenu .buyCard b,#buyMenu .utilityCard b{display:block;color:#dfff52;font:italic 20px b;margin-bottom:8px}
-#buyMenu .weaponArt{display:block;width:100%;height:72px;margin:-5px 0 5px;overflow:visible;filter:drop-shadow(0 4px 3px #0008)}
-#buyMenu .weaponArt .blueprintBg{fill:#0a1b2d;stroke:#355f7d;stroke-width:1.2}
-#buyMenu .weaponArt .gridLine{stroke:#254761;stroke-width:.45;opacity:.7}
-#buyMenu .weaponArt .ortho{fill:none;stroke:#74c9ee;stroke-width:1;opacity:.86}
-#buyMenu .weaponArt .measure{fill:none;stroke:#8fb9cc;stroke-width:.7;stroke-dasharray:2 2;opacity:.75}
-#buyMenu .weaponArt .body{fill:url(#gunMetal);stroke:#b2cad9;stroke-width:2.2;stroke-linejoin:round}
-#buyMenu .weaponArt .dark{fill:#17283a;stroke:#8da8b9;stroke-width:2;stroke-linejoin:round}
-#buyMenu .weaponArt .accent{fill:url(#gunAccent);stroke:#b9e7ff;stroke-width:1.5;stroke-linejoin:round}
-#buyMenu .weaponArt .rail{fill:#0e1a29;stroke:#7f9bae;stroke-width:1.5}
-#buyMenu .weaponArt .metal{fill:#718798;stroke:#c2d9e5;stroke-width:1.4}
-#buyMenu .weaponArt .highlight{fill:none;stroke:#e0f5ff;stroke-width:1.1;stroke-linecap:round;opacity:.85}
-#buyMenu .weaponArt .line{fill:none;stroke:#a8c7d8;stroke-width:2;stroke-linecap:round}
+#buyMenu{--glint:#97cbfa;--paint:#447cb8;--blue:#2b5482;--shade:#142c4c}
+.ruby #buyMenu{--glint:#ffb1a9;--paint:#e7504c;--blue:#ae3038;--shade:#632531}
+#buyMenu .buyCard{position:relative;min-width:0}
+#buyMenu .buyCard b{position:absolute;right:14px;top:8px}
+#buyMenu .buyCard strong{display:block;margin:9px 0 10px;font:italic clamp(16px,1.64vw,21px) b}
+#buyMenu .buyCard small{margin:0 0 5px}
+#buyMenu .weaponArt{
+ display:block;clear:both;width:100%;height:clamp(102px,19vh,170px);padding:9px 4px;margin-bottom:10px;
+ stroke:#101a29;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
+ border-radius:4px;background:
+ linear-gradient(#59718e19 1px,transparent 1px) center/16px 16px,
+ linear-gradient(90deg,#59718e19 1px,transparent 1px) center/16px 16px,
+ radial-gradient(ellipse at center,#f4f9ff,#c2d4e6);box-shadow:inset 0 0 0 1px #cbdcec
+}
+#buyMenu .buyCard:hover .weaponArt{box-shadow:0 0 14px #65bdff4d}
+@media(max-height:800px){
+ #buyMenu{padding-top:14px;padding-bottom:8px}
+ #buyMenu h1{margin:-29px 0 12px}
+ #buyMenu .buyGrid{margin:12px auto}
+}
+@media(max-width:860px){
+ #buyMenu .buyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #buyMenu h1{margin:4px 0 12px}
+}
 #buyMenu .buyCard span{display:block;border-top:1px solid #45627b;padding-top:9px;color:#bdcddd;font-size:11px;line-height:1.6}
 #buyMenu .utilityGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:760px;margin:0 auto}
 #buyMenu .utilityCard{text-align:center}
 #buyMenu .utilityCard strong{font:italic 21px b}
-#buyMenu .buyFooter{text-align:center;color:#9db7ce;margin:18px 0;font-size:12px}
+#buyMenu .buyFooter{text-align:center;color:#9db7ce;margin:14px 0 0;font-size:12px}
 #buyMenu .buyBottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1220px;margin:14px auto 0}
+@media(max-width:540px){
+ #buyMenu .buyGrid,#buyMenu .utilityGrid,#buyMenu .buyBottom{grid-template-columns:1fr}
+}
 #buyMenu .buySummary{border:1px solid #375a79;border-radius:8px;background:#101e32;padding:12px;color:#bdcddd}
 #buyMenu .buySummary h3{margin:0 0 10px;font:italic 17px b;color:#f2f8ff}
 #buyMenu .buySummary strong{color:#dfff52;font:italic 19px b}
@@ -167,7 +181,136 @@ button:hover{background:white}
 <div id=deviceMark class=mid hidden></div>
 <div id=flashFx></div>
 <div id=codePanel hidden><div class=phone><h2 id=codeTitle>PHONE ARMER</h2><small id=codeSub>SECURE DEVICE LINK</small><div id=codeDisplay class=screen>••••</div><div id=codeHint class=hint>HOLD <kbd>G</kbd> TO START</div><div class=keys><kbd>•</kbd><kbd>•</kbd><kbd>•</kbd><kbd>•</kbd></div></div></div>
-<div id=buyMenu hidden><div class=buyHeader><span>BUY PHASE // <b id=buyClock>0:15</b></span><strong id=buyCredits>$8,500</strong></div><h1>BUY MENU</h1><div class=buyTabs>WEAPONS &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp; UTILITY</div><div class=buyGrid><button class=buyCard id=buyPistol><small>SECONDARY</small><strong>TACTICAL PISTOL</strong><b>FREE</b><svg class=weaponArt viewBox="0 0 260 76" aria-label="tactical pistol"><path class=body d="M24 28h126l17 7-17 8H89l-8 8H62l-5-8H24z"/><path class=dark d="M65 44h31l-7 25H65l-9-9z"/><path class=accent d="M34 31h83v5H34zM121 29h23v4h-23z"/><path class=line d="M148 35h48M177 32h18M105 51h31"/><circle class=accent cx="47" cy="36" r="3"/></svg><span>DMG 38 &nbsp; · &nbsp; FIRE RATE 4.8<br>MAG 12 / 36</span></button><button class=buyCard id=buySmg><small>LIGHT</small><strong>COMPACT SMG</strong><b>$1,200</b><svg class=weaponArt viewBox="0 0 260 76" aria-label="compact submachine gun"><path class=dark d="M20 30h50l10-8h78l20 9v11H82l-10 7H20z"/><path class=body d="M88 25h67v19H88z"/><path class=accent d="M96 28h50v4H96zM31 33h36v4H31z"/><path class=dark d="M95 44h19l-5 28H91zM151 43h22l-5 17h-18z"/><path class=line d="M168 34h58M180 29h25M52 27h15"/><circle class=accent cx="101" cy="37" r="3"/></svg><span>DMG 19 &nbsp; · &nbsp; FIRE RATE 13.5<br>MAG 40 / 120</span></button><button class=buyCard id=buyRifle><small>RIFLE</small><strong>ASSAULT RIFLE</strong><b>$2,900</b><svg class=weaponArt viewBox="0 0 260 76" aria-label="assault rifle"><path class=dark d="M14 32h42l13-8h112l20 8v10H76l-17 6H14z"/><path class=body d="M75 25h98v20H75z"/><path class=accent d="M84 28h77v4H84zM23 35h33v4H23z"/><path class=dark d="M94 44h20l-3 27H96zM143 44h18l-2 15h-18z"/><path class=line d="M184 33h63M199 28h25M55 28h18"/><circle class=accent cx="105" cy="37" r="3"/></svg><span>DMG 25 &nbsp; · &nbsp; FIRE RATE 9.5<br>MAG 30 / 90</span></button><button class=buyCard id=buySniper><small>SNIPER</small><strong>BOLT-ACTION SNIPER</strong><b>$4,500</b><svg class=weaponArt viewBox="0 0 260 76" aria-label="bolt action sniper rifle"><path class=dark d="M12 34h60l20-8h94l22 7v8H92l-21 6H12z"/><path class=body d="M91 28h97v17H91z"/><path class=accent d="M101 31h70v4h-70zM20 37h43v4H20z"/><path class=dark d="M103 45h18l-6 26H99zM153 44h19l-4 18h-18z"/><path class=body d="M119 22h40l5 7h-50z"/><path class=line d="M188 34h65M203 28h27M63 28h25"/><circle class=accent cx="113" cy="37" r="3"/></svg><span>DMG 110 &nbsp; · &nbsp; FIRE RATE 1.0<br>MAG 5 / 15</span></button></div><div class=utilityGrid><button class=utilityCard id=buySmoke><strong>SMOKE GRENADE</strong><b>$300</b><small>12s vision blocker</small></button><button class=utilityCard id=buyFlash><strong>FLASH GRENADE</strong><b>$200</b><small>blinds nearby targets</small></button><button class=utilityCard id=buyFire><strong>FIRE GRENADE</strong><b>$450</b><small>burns an area for 5s</small></button></div><div class=buyBottom><div class=buySummary><h3>CURRENT LOADOUT</h3><strong id=buyLoadout>TACTICAL PISTOL</strong><span>Weapon and utility purchases carry into the next round.</span></div><div class=buySummary><h3>ECONOMY SUMMARY</h3><strong id=buyRemainingCredits>$8,500</strong><span>Buy phase ends when the timer reaches 0. Starting credits remain adjustable.</span></div></div><div class=buyFooter>Click an item to purchase &nbsp; · &nbsp; <kbd>B</kbd> CLOSE BUY MENU &nbsp; · &nbsp; <kbd>ESC</kbd> CLOSE</div></div>
+<div id=buyMenu hidden><div class=buyHeader><span>BUY PHASE // <b id=buyClock>0:15</b></span><strong id=buyCredits>$8,500</strong></div><h1>BUY MENU</h1><div class=buyTabs>WEAPONS &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp; UTILITY</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="alloy" x2="0" y2="1">
+   <stop stop-color="#9baec0"/><stop offset=".11" stop-color="#637386"/><stop offset=".29" stop-color="#566376"/>
+   <stop offset=".33" stop-color="#78879a"/><stop offset=".36" stop-color="#485469"/><stop offset=".75" stop-color="#37465b"/><stop offset="1" stop-color="#222d41"/>
+  </linearGradient>
+  <linearGradient id="tube" x2="0" y2="1">
+   <stop stop-color="#1b2534"/><stop offset=".12" stop-color="#516278"/><stop offset=".29" stop-color="#909ca7"/>
+   <stop offset=".48" stop-color="#485361"/><stop offset=".79" stop-color="#202b3b"/><stop offset="1" stop-color="#414e60"/>
+  </linearGradient>
+  <linearGradient id="finish" x2="0" y2="1">
+   <stop stop-color="var(--glint)"/><stop offset=".12" stop-color="var(--paint)"/><stop offset=".64" stop-color="var(--blue)"/><stop offset=".92" stop-color="var(--shade)"/><stop offset="1" stop-color="var(--blue)"/>
+  </linearGradient>
+  <pattern id="grip" width="6" height="6" patternUnits="userSpaceOnUse">
+   <rect width="6" height="6" fill="#263143"/><path d="M0 0L6 6M6 0L0 6" stroke="#516074" stroke-width=".9"/>
+  </pattern>
+  <pattern id="teeth" width="12" height="10" patternUnits="userSpaceOnUse">
+   <path d="M1 9V2H8V9" fill="#526075" stroke="#151f2c" stroke-width="2"/>
+  </pattern>
+  <pattern id="ribs" width="12" height="30" patternUnits="userSpaceOnUse">
+   <rect width="12" height="30" fill="#212b39"/><rect width="7" height="30" fill="url(#alloy)"/><path d="M1 0V30" stroke="#90a4b7"/>
+  </pattern>
+  <g id="pin" stroke="#111b2a" stroke-width="1.7">
+   <circle r="5" fill="url(#tube)"/><path d="M-2 2L2 -2"/>
+  </g>
+  <g id="ports" stroke-width="2">
+   <rect width="32" height="6" rx="3"/><rect x="40" width="32" height="6" rx="3"/><rect x="80" width="32" height="6" rx="3"/><rect x="120" width="32" height="6" rx="3"/>
+  </g>
+ </defs>
+</svg>
+<div class=buyGrid>
+<button class=buyCard id=buyPistol><small>SECONDARY</small><strong>TACTICAL PISTOL</strong><b>FREE</b>
+<svg class="weaponArt" viewBox="95 92 542 382" aria-hidden="true">
+ <path fill="url(#tube)" d="M606 124Q632 119 628 132V165Q628 171 609 168ZM136 165L119 140Q119 116 146 128L142 137Q121 128 138 146Z"/>
+ <path fill="url(#finish)" d="M131 420L238 438L245 460Q246 471 211 465L124 446ZM310 226H348Q339 264 362 282Q348 296 328 252Z"/>
+ <path fill="url(#alloy)" fill-rule="evenodd" d="M135 163H621L619 211Q613 227 598 226H576V218H562V227H548V218H531V227H518V218H503V227H464Q428 224 431 290Q432 304 415 305L347 310C309 310 281 280 268 335L244 415L240 444L137 426L123 440Q101 439 104 419C105 342 162 298 157 247C155 201 95 223 103 197Q128 195 135 163ZM318 230C275 280 305 302 390 293Q417 292 420 248Q421 226 401 227Z"/>
+ <path fill="url(#grip)" d="M128 417Q136 350 183 273Q188 262 204 269L230 278Q253 286 240 316L206 428L138 415Z"/>
+ <path fill="#192537" opacity=".74" d="M105 412Q112 365 159 267Q175 269 156 306Q127 364 119 414ZM227 427L248 359Q250 346 264 351L242 429Z"/>
+ <path fill="#596b83" stroke="none" d="M199 227L314 216Q286 220 276 259L251 272L199 256Q183 238 199 227Z"/>
+ <path fill="url(#alloy)" d="M129 179L148 124Q152 114 160 115L334 115L337 145Q338 153 346 153H403Q415 153 415 141V115H610Q621 115 621 124V179Z"/>
+ <path fill="url(#tube)" d="M335 119H415V144Q415 153 401 153H345Q336 153 336 145Z"/>
+ <path fill="url(#finish)" d="M273 132H327L335 146H274ZM170 186L218 180L216 188L177 200Q169 200 170 186ZM242 181H281L278 197H244ZM375 212L381 189L392 192L385 214Z"/>
+ <path fill="var(--paint)" stroke="none" d="M326 148L346 163H606V177H355Z"/>
+ <path fill="#293344" d="M159 115L164 100H186L191 106L204 109L208 119H176V115ZM577 115L582 100L605 102L612 115ZM475 183H615V208H468L482 199H471Z"/>
+ <path fill="#151e2a" stroke="none" d="M479 199H615V204H479Z"/>
+ <path stroke="#202c3b" stroke-width="8" d="M178 128L159 177M192 128L173 177M206 128L187 177M220 128L201 177M234 128L215 177M248 128L229 177M523 128L512 159M537 128L526 159M551 128L540 159M565 128L554 159M579 128L568 159"/>
+ <path stroke="#c0d0e1" stroke-width="2" opacity=".65" d="M156 121H325M424 120H608M350 162H606M184 128L165 177M212 128L193 177M240 128L221 177M529 128L518 159M557 128L546 159M585 128L574 159"/>
+ <path fill="url(#grip)" d="M407 185H471L462 212H398Z"/>
+ <path fill="url(#alloy)" d="M259 272L278 269L291 284L276 295L254 287Z"/>
+ <use href="#pin" x="345" y="207"/><circle cx="173" cy="397" r="12" fill="url(#tube)"/>
+</svg>
+<span>DMG 38 &nbsp; · &nbsp; FIRE RATE 4.8<br>MAG 12 / 36</span></button>
+<button class=buyCard id=buySmg><small>LIGHT</small><strong>COMPACT SMG</strong><b>$1,200</b>
+<svg class="weaponArt" viewBox="55 115 629 319" aria-hidden="true">
+ <path fill="url(#tube)" d="M99 192H236V208H99ZM604 193H640V213H604ZM640 191H672Q676 191 675 212L640 214Z"/>
+ <path fill="url(#finish)" fill-rule="evenodd" d="M74 180H114Q123 178 122 193V215Q115 217 99 287Q95 299 74 297Q66 297 66 285L64 192Q64 181 74 180ZM91 233L90 275Q94 282 104 232Q103 225 91 233Z"/>
+ <path fill="#232f41" d="M80 181Q75 194 82 296H71Q66 295 66 286L64 192Q64 181 80 181Z"/>
+ <path fill="url(#alloy)" d="M399 275L446 267Q462 362 484 405L440 426Q412 354 399 275Z"/>
+ <path fill="url(#finish)" d="M408 286L418 284Q429 347 445 390L437 394Q419 352 408 286ZM437 417L479 398Q490 408 480 411L444 426Q438 427 437 417Z"/>
+ <path fill="none" stroke="#1a2738" stroke-width="6" d="M435 278Q450 358 469 399"/>
+ <path fill="url(#alloy)" fill-rule="evenodd" d="M207 184L216 179L248 158H329L348 218H480Q481 232 467 236Q444 239 454 278L393 291L386 306L382 306L385 291L346 299Q314 287 309 297L286 354Q297 377 278 370L231 350C239 313 267 286 269 270Q273 237 242 238H208ZM339 257Q321 257 322 279Q322 302 370 289Q383 288 380 265Q380 257 371 257Z"/>
+ <path fill="url(#grip)" d="M245 346Q259 305 279 283L299 291L272 357Z"/>
+ <path fill="#1e293b" d="M341 257H351Q339 269 348 288Q330 278 341 257ZM210 209H250V238H229ZM392 235H454L451 242H399V282H391Z"/>
+ <path fill="url(#teeth)" stroke="none" d="M310 152H588V161H310Z"/>
+ <path fill="url(#finish)" d="M249 159H607Q617 159 619 193V251Q617 260 608 255Q607 235 596 236H486L480 228L372 229L365 220H269Q248 218 249 204Z"/>
+ <path fill="url(#alloy)" d="M250 165H614L616 184H250ZM250 207H304L317 220H264ZM276 162V145L304 143L314 151V162ZM282 144L285 124Q290 120 294 125L296 144ZM578 162V149L584 145V125H594L602 149V162Z"/>
+ <path fill="none" stroke="#91cdf4" stroke-width="3" d="M262 189H614M346 193L370 214"/>
+ <rect x="384" y="185" width="58" height="24" rx="6" fill="url(#tube)"/>
+ <path fill="url(#alloy)" d="M413 189H439V204H418V201H413Z"/>
+ <g fill="#162232"><rect x="457" y="171" width="39" height="9" rx="4"/><rect x="508" y="171" width="33" height="9" rx="4"/><rect x="548" y="171" width="24" height="9" rx="4"/><rect x="578" y="171" width="24" height="9" rx="4"/></g>
+ <path fill="url(#ribs)" d="M508 191H594V217H508ZM486 230H597V238H486ZM252 161H272V179H252Z"/>
+ <path fill="url(#tube)" d="M368 229H392V256H368ZM289 237H316L308 241H289ZM632 191H640V214H632Z"/>
+ <path fill="#d6e6ee" d="M646 201Q655 197 670 201Q664 206 646 201Z"/>
+ <use href="#pin" x="495" y="203"/><use href="#pin" x="605" y="203"/><use href="#pin" x="290" y="151"/><use href="#pin" x="304" y="240"/><use href="#pin" x="280" y="228"/><use href="#pin" x="238" y="225"/><use href="#pin" x="101" y="202"/>
+</svg>
+<span>DMG 19 &nbsp; · &nbsp; FIRE RATE 13.5<br>MAG 40 / 120</span></button>
+<button class=buyCard id=buyRifle><small>RIFLE</small><strong>ASSAULT RIFLE</strong><b>$2,900</b>
+<svg class="weaponArt" viewBox="44 86 887 289" aria-hidden="true">
+ <path fill="url(#tube)" d="M213 158H266V188H213ZM735 165H887V183H735ZM857 164H876V185H857ZM879 162H916Q924 162 921 185H879Z"/>
+ <path fill="#cedfed" d="M885 173Q895 169 914 173Q905 178 885 173Z"/>
+ <path fill="url(#finish)" fill-rule="evenodd" d="M62 154H220Q225 154 223 161V206H197L172 223L96 273Q96 281 86 281H71Q65 281 64 272L53 178Q52 154 62 154ZM86 214L91 246Q91 257 111 244L157 209V197H106Z"/>
+ <path fill="url(#alloy)" d="M67 154L79 281H69L64 274L53 174L55 156ZM110 207L143 190H174L153 200L114 212Z"/>
+ <path fill="#152238" d="M68 188H215L171 196H70ZM88 177H115V182H88ZM169 177H196V182H169Z"/>
+ <path fill="url(#alloy)" d="M389 251L451 239Q466 320 479 346L413 366Q397 298 389 251Z"/>
+ <path fill="url(#finish)" d="M406 256H416L429 329L420 332ZM410 357L475 339L479 348L413 367Z"/>
+ <path fill="none" d="M419 260L444 255L448 273L424 280ZM424 284L450 278L455 297L429 304ZM429 308L456 301L461 321L434 327ZM395 263L403 260L417 334L410 336Z"/>
+ <path fill="url(#alloy)" fill-rule="evenodd" d="M262 152H460L473 199Q452 203 461 244L389 260L354 264Q319 250 317 274Q323 282 312 284L297 313Q303 332 292 328L248 311Q242 310 248 301L284 243Q295 215 263 210ZM343 226Q334 226 333 242Q332 263 373 256Q390 255 384 233L375 226Z"/>
+ <path fill="url(#grip)" d="M261 303L293 251Q302 249 311 258L288 312Z"/>
+ <path fill="#172437" d="M347 226H358Q349 238 355 251Q342 246 347 226ZM295 227L281 213H267L267 180L301 190L373 191V200H294L321 225ZM375 201H403L399 232H391V206H375Z"/>
+ <path fill="url(#tube)" d="M254 155H268V192H254ZM272 166H338V182H272ZM350 151H459V191H368V183L350 177ZM373 192H461V201H373Z"/>
+ <rect x="375" y="160" width="82" height="23" rx="4" fill="#707983"/>
+ <path fill="none" d="M407 160V179H423V160M268 189L290 201"/>
+ <path fill="url(#finish)" d="M472 144H763L768 153V194L759 203H518L510 207H482L472 199Z"/>
+ <path fill="url(#teeth)" stroke="none" d="M338 140H753V149H338ZM689 199H759V208H689Z"/>
+ <path fill="url(#tube)" d="M285 143H765V150H285Z"/>
+ <path fill="url(#alloy)" d="M303 145V127H329L340 134V145ZM353 132V119L378 117Q415 138 416 95H430L436 132ZM366 132H435V145H366ZM707 140V131L729 127L734 135L742 127H753L763 138V144ZM569 199H684L687 216L679 217L675 209H644L595 237L594 247L586 245Z" fill-rule="evenodd"/>
+ <path fill="#c5dbef" d="M584 207H611L589 221Z"/>
+ <path fill="none" stroke="#a2d6ff" d="M475 151H760M71 159H217"/>
+ <use href="#ports" x="529" y="154" fill="#d9ebfa"/><use href="#ports" x="529" y="169" fill="#172232"/><use href="#ports" x="529" y="186" fill="#d9ebfa"/>
+ <path fill="url(#ribs)" d="M688 162H761V183H688Z"/>
+ <path fill="#d9ebfa" d="M689 154H720V160H689ZM729 154H759V160H729ZM689 186H720V192H689ZM729 186H759V192H729Z"/>
+ <use href="#pin" x="492" y="173"/><use href="#pin" x="510" y="173"/><use href="#pin" x="490" y="196"/><use href="#pin" x="505" y="196"/><use href="#pin" x="697" y="173"/><use href="#pin" x="751" y="173"/><use href="#pin" x="319" y="209"/><use href="#pin" x="296" y="198"/><use href="#pin" x="91" y="203"/><use href="#pin" x="319" y="134"/><use href="#pin" x="425" y="139"/>
+</svg>
+<span>DMG 25 &nbsp; · &nbsp; FIRE RATE 9.5<br>MAG 30 / 90</span></button>
+<button class=buyCard id=buySniper><small>SNIPER</small><strong>BOLT-ACTION SNIPER</strong><b>$4,500</b>
+<svg class="weaponArt" viewBox="40 115 1200 251" aria-hidden="true">
+ <path fill="url(#tube)" d="M531 196H575V198L1154 200L1163 196H1222Q1230 196 1228 219Q1228 227 1222 227H1162L1154 223H531Z"/>
+ <path fill="none" d="M1154 200V223M1163 197V226M793 206H1120M793 215H1120"/>
+ <path fill="#d6eaf9" d="M1186 201H1198V221H1186ZM1207 201H1219V221H1207Z"/>
+ <path fill="url(#tube)" d="M353 202L396 198H561V227H353ZM319 142H394L402 149H532L587 137H642V186H587L531 175H402L394 181H319Z"/>
+ <path fill="url(#alloy)" d="M330 142H372V181H330ZM455 143V134H487V143L490 146V176H454V144ZM457 126H486V137H457ZM416 144H436V195H416ZM506 144H526V195H506Z"/>
+ <path fill="url(#ribs)" d="M373 142H395V181H373ZM458 126H486V136H458Z"/>
+ <path fill="var(--paint)" stroke="none" d="M626 137H631V186H626Z"/>
+ <circle cx="472" cy="161" r="15" fill="url(#tube)"/><circle cx="472" cy="161" r="11" fill="#414c5e"/>
+ <path fill="url(#teeth)" stroke="none" d="M400 185H560V196H400Z"/>
+ <path fill="#2c394a" d="M400 192H560V197H400Z"/>
+ <path fill="url(#alloy)" d="M430 262H516V305L430 317ZM445 273H452V303H445ZM484 273H491V300H484Z"/>
+ <path fill="url(#finish)" d="M430 311L517 300V307L430 318Z"/>
+ <path fill="url(#finish)" fill-rule="evenodd" d="M61 219H217L239 227H332Q347 227 356 221L376 218H423L436 226H514L523 217H758Q768 217 768 226V247Q768 256 758 256H587C558 256 522 282 471 268Q452 265 441 282H427L422 298H417V285L405 299H369L352 290Q338 303 328 342Q330 354 321 353C285 353 283 334 244 334C226 334 218 305 200 305H153Q135 305 140 325Q143 336 130 336H57Q45 336 55 291L51 234Q52 219 61 219ZM250 276C264 245 331 250 307 286C286 320 238 304 250 276ZM363 265Q349 282 374 293H400Q416 293 411 272Q410 264 400 264Z"/>
+ <path fill="url(#alloy)" d="M118 220Q118 210 124 210H234Q245 210 240 226L212 255H135ZM56 219H74V336H55Q47 336 54 294L51 234ZM80 219H93V336H80ZM240 334L260 302Q303 321 324 266H351V290Q330 318 327 353L294 346L263 335ZM375 265H387Q376 276 385 290Q369 284 375 265Z"/>
+ <path fill="url(#tube)" d="M390 196H404V226L384 257L372 253L390 222ZM435 202H513V218H435ZM696 260L849 272V286H703ZM851 267H879V290H851ZM705 270H747L740 290L713 296Z"/>
+ <path fill="url(#ribs)" d="M705 258L801 264L805 273L705 270Z"/>
+ <circle cx="382" cy="252" r="10" fill="url(#tube)"/>
+ <path fill="none" stroke="var(--shade)" stroke-width="8" d="M578 230H735M137 269H200"/>
+ <path stroke="var(--glint)" d="M580 234H732M244 229H333M101 303H199"/>
+ <use href="#pin" x="150" y="241"/><use href="#pin" x="191" y="241"/><use href="#pin" x="104" y="250"/><use href="#pin" x="308" y="242"/><use href="#pin" x="421" y="248"/><use href="#pin" x="528" y="248"/><use href="#pin" x="622" y="242"/><use href="#pin" x="720" y="242"/><use href="#pin" x="750" y="234"/><use href="#pin" x="425" y="187"/><use href="#pin" x="517" y="187"/>
+</svg>
+<span>DMG 110 &nbsp; · &nbsp; FIRE RATE 1.0<br>MAG 5 / 15</span></button></div>
+<div class=utilityGrid><button class=utilityCard id=buySmoke><strong>SMOKE GRENADE</strong><b>$300</b><small>12s vision blocker</small></button><button class=utilityCard id=buyFlash><strong>FLASH GRENADE</strong><b>$200</b><small>blinds nearby targets</small></button><button class=utilityCard id=buyFire><strong>FIRE GRENADE</strong><b>$450</b><small>burns an area for 5s</small></button></div><div class=buyBottom><div class=buySummary><h3>CURRENT LOADOUT</h3><strong id=buyLoadout>TACTICAL PISTOL</strong><span>Weapon and utility purchases carry into the next round.</span></div><div class=buySummary><h3>ECONOMY SUMMARY</h3><strong id=buyRemainingCredits>$8,500</strong><span>Buy phase ends when the timer reaches 0. Starting credits remain adjustable.</span></div></div><div class=buyFooter>Click an item to purchase &nbsp; · &nbsp; <kbd>B</kbd> CLOSE BUY MENU &nbsp; · &nbsp; <kbd>ESC</kbd> CLOSE</div></div>
 <div id=matchInfo class=mid><div id=alive><b id=sapphireCount>5</b> ALIVE &nbsp; / &nbsp; <b id=rubyCount>5</b> ALIVE</div><div id=mission></div></div>
 <div id=result class=mid hidden></div><div id=watch class=mid></div>
 <div id=use class=mid hidden><span id=useText></span><div id=useBar></div></div>
