@@ -3,6 +3,27 @@ import {buildWeapon} from './arsenal.js'
 import * as T from 'three'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 const $=id=>document.getElementById(id), V=T.Vector3, scene=new T.Scene(),cam=new T.PerspectiveCamera(69,1,.02,160),r=new T.WebGLRenderer({antialias:true})
+function polishBuyWeaponArt(){
+ const ns='http://www.w3.org/2000/svg',arts=document.querySelectorAll('#buyMenu .weaponArt')
+ arts.forEach((svg,index)=>{
+  const defs=document.createElementNS(ns,'defs'),metal=document.createElementNS(ns,'linearGradient'),accent=document.createElementNS(ns,'linearGradient')
+  metal.id='gunMetal'+index;metal.setAttribute('x1','0');metal.setAttribute('y1','0');metal.setAttribute('x2','0');metal.setAttribute('y2','1')
+  accent.id='gunAccent'+index;accent.setAttribute('x1','0');accent.setAttribute('y1','0');accent.setAttribute('x2','1');accent.setAttribute('y2','1')
+  for(const [parent,offset,color] of [[metal,0,'#c3d6df'],[metal,.45,'#6e879a'],[metal,1,'#30485c'],[accent,0,'#8bdcff'],[accent,1,'#286aa0']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);parent.append(stop)}
+  defs.append(metal,accent);svg.prepend(defs)
+  svg.querySelectorAll('.body').forEach(n=>n.style.fill=`url(#gunMetal${index})`)
+  svg.querySelectorAll('.accent').forEach(n=>n.style.fill=`url(#gunAccent${index})`)
+  const detail=document.createElementNS(ns,'g');detail.setAttribute('class','weaponDetails')
+  const markup=[
+   '<path class=rail d="M42 22h80l5 3H42z"/><path class=highlight d="M35 30h72M122 39h20"/><path class=metal d="M159 34h30v7h-30z"/><path class=dark d="M69 46h19l-4 5H67z"/><circle class=metal cx="116" cy="39" r="2"/>',
+   '<path class=rail d="M91 19h57l5 4H91z"/><path class=highlight d="M25 31h43M99 29h39M184 37h31"/><path class=metal d="M174 33h42v8h-42z"/><path class=dark d="M96 46h16v4H96z"/><circle class=metal cx="137" cy="39" r="2"/>',
+   '<path class=rail d="M73 19h102l4 5H73z"/><path class=highlight d="M17 33h40M84 29h68M203 38h35"/><path class=metal d="M186 33h47v8h-47z"/><path class=dark d="M91 46h21v4H91z"/><circle class=metal cx="152" cy="39" r="2"/>',
+   '<path class=rail d="M103 21h71v5h-71z"/><path class=highlight d="M15 35h56M102 32h62M201 38h42"/><path class=metal d="M190 34h55v8h-55z"/><path class=dark d="M102 47h17v4h-17z"/><circle class=metal cx="145" cy="40" r="2"/>'
+  ][index]
+  detail.innerHTML=markup;svg.append(detail)
+ })
+}
+polishBuyWeaponArt()
 r.setPixelRatio(Math.min(devicePixelRatio,1.6))
 document.body.prepend(r.domElement)
 onresize=()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize()
