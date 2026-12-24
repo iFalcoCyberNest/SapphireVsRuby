@@ -1,0 +1,28 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:1280,height:800}})
+await p.context().setOffline(true)
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(-500))})
+await p.setContent(require('fs').readFileSync('Overhang.html','utf8'))
+await p.waitForSelector('#weapon:not(:empty)',{state:'attached'})
+await p.screenshot({path:'Overhang.jpg',quality:93})
+await p.keyboard.press('v')
+await p.waitForSelector('#studio')
+await p.screenshot({path:'Inspect.png'})
+await p.keyboard.press('t')
+assert.equal(await p.innerText('#studioTeam'),'RUBY RAIDERS')
+await p.keyboard.press('4')
+assert.equal(await p.innerText('#studioName'),'SR-8')
+await p.mouse.move(515,345);await p.mouse.down();await p.mouse.move(790,300);await p.mouse.up()
+await p.screenshot({path:'InspectRuby.png'})
+await p.keyboard.press('Escape')
+await p.waitForSelector('#hud')
+assert.equal(await p.innerText('#side'),'SAPPHIRE SOLDIERS')
+assert.deepEqual(errors,[])
+console.log('Armory and return passed')
+}finally{await b.close()}
+})()

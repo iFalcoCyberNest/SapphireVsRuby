@@ -1,0 +1,147 @@
+<!doctype html><meta charset=utf-8><title>Overhang • Plant & Defuse</title>
+<style>
+@font-face{font-family:b;src:url(node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2)}
+@font-face{font-family:s;src:url(node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+*{box-sizing:border-box;user-select:none}body{margin:0;background:#182336;color:white;font: bold 14px s;overflow:hidden;--lime:#dcff47;--ink:#111b2ef2}
+canvas,#hud,#hurt{position:absolute;inset:0}#hud{pointer-events:none;background:linear-gradient(#0b19384d,transparent 20%,transparent 74%,#05112877)}
+.mid{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#brand{position:absolute;left:3%;top:4%;font:italic 29px b;letter-spacing:1px;text-shadow:0 2px 5px #2238}
+#brand i{display:inline-block;background:var(--lime);width:34px;height:23px;clip-path:polygon(32% 0,100% 0,68% 100%,0 100%,19% 40%,44% 40%,34% 72%,54% 72%,68% 27%,23% 27%)}
+small{display:block;font:700 11px s;letter-spacing:2px}
+#score{top:4%;display:flex;font:32px b;text-align:center;filter:drop-shadow(0 3px 4px #14233744)}
+#score>*{width:79px;padding:4px;background:#1476ec;clip-path:polygon(0 0,100% 0,91% 100%,12% 100%)}
+#score div{width:118px;background:var(--ink);margin:0 -5px;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+#score span{background:#fa4856}#score small{position:absolute;top:100%;width:165px;left:55px;padding:5px;background:#101a2bbb}
+#help{position:absolute;right:3%;top:5%;text-shadow:0 2px 3px #123}
+kbd{display:inline-block;border-radius:4px;background:white;color:#152134;font:700 13px s;padding:2px 7px;margin:0 4px;box-shadow:0 2px 0 #788492}
+#ret{top:50%;margin-top:-2px;width:4px;height:4px;background:white;border-radius:50%;filter:drop-shadow(0 1px 2px #000);box-shadow:0 -10px white,0 10px white,10px 0 white,-10px 0 white}
+#prompt{top:65%;background:#0c182ddd;padding:7px 13px;border-radius:5px;font-size:12px;letter-spacing:1px}
+#prompt:empty,#menu[hidden]{display:none}
+#hero,#ammo,#skills{position:absolute;bottom:5%;display:flex;align-items:center;gap:9px}
+#hero{left:3%;background:var(--ink);padding:6px 21px 6px 6px;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}
+#portrait{width:70px;height:70px;background:#94cffd}
+strong{font:italic 24px b}#health{float:right;font:23px b;margin-left:24px}em{font:17px b;color:#a6b2c6}
+#bar{width:185px;margin:5px 0;height:12px;background:#475066;mask:repeating-linear-gradient(90deg,black 0 16px,transparent 16px 18.5px)}
+#life{background:var(--lime);height:100%}
+#ammo{right:3%;background:var(--ink);padding:9px 17px 10px 26px;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
+#rounds{font:44px b}#skills div{background:var(--ink);width:61px;height:60px;border:2px solid #ffffff66;transform:skew(-7deg);text-align:center;border-radius:6px;padding:6px}
+#skills svg{width:34px;height:34px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2}
+#skills div:last-child{color:var(--lime);border-color:currentColor}
+#skills small{position:absolute;bottom:72px;text-shadow:0 2px 3px #123}
+#menu{bottom:19%;text-align:center;pointer-events:auto}
+button{cursor:pointer;background:var(--lime);font:italic 24px b;letter-spacing:1px;color:#101b2c;padding:11px 43px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border:none}
+button:hover{background:white}
+#guide{background:var(--ink);padding:19px;line-height:2;margin-bottom:12px;border-radius:7px}
+#guide b,#status{color:var(--lime)}#status{top:29%;font:italic 28px b;text-shadow:0 2px 5px black}
+.enemy{position:absolute;color:white;font:italic 15px b;text-shadow:1px 1px 2px #361320;transform:translate(-50%,-100%);text-align:center}
+.enemy div{height:5px;background:#ff374f;box-shadow:0 0 0 1px #4e2137;margin:3px 0}
+@media(max-width:870px){#hero,#ammo{zoom:.7}#brand,#help{zoom:.75}}
+#teams{background:#101b2ef5;align-items:center;height:9vh;top:10%;display:flex;justify-content:space-between;width:min(64vw,74vh);text-align:center;letter-spacing:2px;font:italic 3vh b}
+#teams div{width:50%;font-size:min(2.8vh,3.1vw);letter-spacing:.06em}#teams small{font-size:1.45vh}#teams[hidden],#hud:has(#teams:not([hidden])) :is(.enemy,#ret,#prompt,#score){display:none}
+#guide{font-size:clamp(10px,1.85vh,15px);padding:10px 18px;line-height:1.65}
+#scope{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92vmin;height:92vmin;border-radius:50%;border:10px solid #141927;box-shadow:0 0 0 120vmax #060b14f7,inset 0 0 45px #000a;background:linear-gradient(#142031,#142031) center / 100% 1px no-repeat,linear-gradient(#142031,#142031) center / 1px 100% no-repeat}
+#hud:has(#menu:not([hidden])) #prompt{display:none}
+#teamSwitch{display:block;margin:0 auto 6px;background:#1452a5;color:white;font:700 12px s;letter-spacing:1px;padding:7px 22px;clip-path:none;border-radius:4px}
+#teamSwitch:hover{outline:2px solid white}
+#teamSwitch kbd{font-size:11px}
+.ruby #teamSwitch{background:#bd2434}
+.ruby .enemy div{background:#318dff}
+.ruby #portrait{background:#ffac9a}
+.ruby #portrait [fill="#1b365d"]{fill:#88232d}
+.ruby #portrait [fill="#4299e1"]{fill:#e44946}
+#beret,.ruby #cap{display:none}.ruby #beret{display:block}
+#menu:has(#guide:not([hidden])){bottom:16%}
+#guide{line-height:1.35;font-size:min(1.65vh,14px)}
+#openStudio{pointer-events:auto;display:block;margin:8px 0 0 auto;clip-path:none;background:var(--ink);color:white;font:12px s;padding:5px 10px;border-radius:4px}
+#openStudio:hover{color:var(--lime)}
+#studio{position:absolute;inset:0;cursor:grab;touch-action:none;color:#14243b;--finish:#165fae}
+#studio.red{--finish:#b8253b}
+#studio:active{cursor:grabbing}
+#studio header{position:absolute;left:5%;top:6%}
+#studio h1{margin:0;font:italic clamp(34px,8vh,80px) b;color:var(--finish)}
+#studio button{padding:8px 18px;background:#16263c;color:white;font:italic clamp(14px,2.4vh,23px) b;clip-path:none;border-radius:3px}
+#studio button:hover{background:#324e6a}
+#studio #closeStudio{position:absolute;right:5%;top:6%}
+#studio footer{position:absolute;bottom:4%;width:100%;text-align:center;pointer-events:none}
+#studio button{pointer-events:auto}
+#slots{margin:1.5vh auto;display:flex;justify-content:center;gap:5px}
+#slots button{min-width:9vw}
+#studio button.chosen,#studio #switchFinish{background:var(--finish)}
+#studio #switchFinish{font:700 13px s;letter-spacing:1px;padding:6px 12px}
+#studio small{font-size:clamp(9px,1.5vh,16px)}
+#arena{margin:4px 0 8px;font-size:14px}
+#options{display:flex;align-items:flex-start;gap:6px;justify-content:center}
+#showPlan,#mapSwitch{pointer-events:auto;clip-path:none;border-radius:4px;font:12px s;letter-spacing:1px;background:#102037ec;color:white;padding:6px 12px}
+#showPlan{display:block}#mapSwitch kbd{font-size:11px}
+#showPlan:hover,#mapSwitch:hover{color:var(--lime)}
+#floorPlan{position:absolute;inset:0;background:#04101eed;z-index:10;pointer-events:auto;display:grid;place-content:center;text-align:center;cursor:pointer}
+#floorPlan[hidden]{display:none}
+#floorPlan h1{margin:0 0 1vh;font:italic 4vh b}
+#mapView{position:static;display:block;width:min(98vw,141vh);height:auto;border:1px solid #3c5674}
+#floorPlan small{margin:2vh auto 0;color:var(--lime)}
+#radar{inset:auto;top:calc(4% + 107px);left:3%;width:clamp(128px,16vw,236px);border:1px solid #96b3cc;border-radius:5px;opacity:.9}
+#floorPlan{background:#061321fc}
+#options[hidden],#hud.down :is(#hero,#ammo,#ret,#skills),#hud:has(#teams:not([hidden])) :is(#matchInfo,#result,#brief,#modeName),#hud:has(#guide:not([hidden])) #brief{display:none}
+#score small{width:206px;left:35px;letter-spacing:1.3px}
+#matchInfo{top:calc(4% + 75px);display:grid;justify-items:center;gap:5px}
+#alive,#mission,#watch{background:#0c172ae8;font:700 12px s;letter-spacing:1px;border-radius:3px;padding:4px 11px}
+#alive b{color:#6ccaff;font-size:15px}
+#alive b:last-child{color:#ff7985}
+#mission{font-size:11px;color:#e2ff58}
+#mission.urgent{color:white;background:#c52c43}
+#deviceMark{padding:3px 7px;border-radius:3px;background:#121e30e0;color:#ffdc70;font-size:12px;transform:translate(-50%,-100%)}
+#deviceMark:after{content:'';position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#ffdc70}
+#modeName{font:italic 24px b;letter-spacing:1.2px;margin:0 0 3px;text-shadow:0 2px 4px #000}
+#brief{font:700 13px s;margin:0 auto 10px;padding:9px 15px;border-radius:4px;background:#0d1c32f2}
+#brief kbd{font-size:12px;background:var(--lime)}
+#use{top:55%;width:270px;text-align:center;background:var(--ink);padding:11px 15px;font:italic 21px b;border-radius:4px}
+#useBar{margin-top:6px;height:6px;background:var(--lime)}
+#watch{bottom:9%}
+#watch:empty{display:none}
+#result{top:28%;background:#101d33ed;min-width:330px;padding:16px 40px;text-align:center;border-top:3px solid var(--lime)}
+#result strong{font-size:40px}
+#result small{color:var(--lime)}
+#status{top:33%}
+#hud:has(#menu:not([hidden])) #matchInfo{display:none}
+#hud:has(#menu:not([hidden])) #result{top:20%}
+#hud:has(#menu:not([hidden])) #use{display:none}
+@media(max-height:620px){#menu{bottom:20%;zoom:.8}#matchInfo{zoom:.8}}
+</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<div id=hud><div id=scope hidden></div>
+<div id=brand><i></i> OVERHANG<small id=arena>MERIDIAN</small><button id=showPlan><kbd>TAB</kbd> MAP</button></div>
+<div id=score class=mid><b id=blue>0</b><div id=time>02:00</div><span id=red>0</span><small id=roundLabel>ROUND 1 / FIRST TO 5</small></div>
+<div id=deviceMark class=mid hidden></div>
+<div id=matchInfo class=mid><div id=alive><b id=sapphireCount>5</b> ALIVE &nbsp; / &nbsp; <b id=rubyCount>5</b> ALIVE</div><div id=mission></div></div>
+<div id=result class=mid hidden></div><div id=watch class=mid></div>
+<div id=use class=mid hidden><span id=useText></span><div id=useBar></div></div>
+<canvas id=radar width=440 height=280 hidden></canvas><div id=help><kbd>H</kbd> HEROES & CONTROLS<button id=openStudio><kbd>V</kbd> ARMORY</button></div>
+<div id=ret class=mid></div><div id=prompt class=mid></div><div id=status class=mid></div>
+<div id=hero><svg id=portrait viewBox="0 0 80 80"><path fill="#1b365d" d="M0 80V71L24 57 29 46H51L56 57 80 71V80"/>
+<path fill="#bc7757" d="M29 41H51V59L40 71 29 59"/>
+<path fill="#34232b" d="M19 26Q16 6 40 6T61 26L56 45H24Z"/>
+<path fill="#f2b387" d="M22 29L40 22 58 29 55 47 46 57H34L25 47Z"/>
+<path fill="#a9634d" d="M22 30L40 22 58 30V34L40 30 29 34 31 47 37 56 26 48Z M40 35L37 44H43L40 42"/>
+<path fill="#32202c" d="M27 34L37 36V38L27 36M53 34L43 36V38L53 36M34 49L40 48 46 49 40 50"/>
+<g id="cap"><path fill="#2b6cb0" stroke="#142d4c" stroke-width="2" d="M20 25Q19 4 40 4T60 25L40 20Z M17 31L20 23Q40 15 60 23L63 31Q40 23 17 31Z"/>
+<path fill="#1b365d" d="M31 11H49V18H31Z"/>
+</g><g id="beret"><path stroke="#5d1726" stroke-width="2" fill="#c42e35" d="M18 31Q10 22 26 10Q42 -2 60 11Q65 15 59 28Q40 22 18 31Z"/><path fill="#f9bd58" d="M47 11H55V18L51 21 47 18Z"/></g><path fill="#4299e1" d="M23 54L38 72 22 66 14 71ZM57 54L42 72 58 66 66 71Z"/>
+<path stroke="#202639" stroke-width="3" fill="none" d="M60 31L59 42 48 48"/></svg>
+<div><strong id=nameplate></strong><span id=health></span><div id=bar><div id=life></div></div><small id=role></small></div></div>
+<div id=skills class=mid><div><svg viewBox="0 0 32 32"><path d="M2 24H30M6 28H26M16 23V15M4 14H22L28 9M11 13L14 7H20V14"/></svg><kbd>F</kbd></div>
+<div><svg viewBox="0 0 32 32"><path d="M3 27H17V15H29M10 19V4L4 10M10 4L16 10"/></svg><kbd>SPC</kbd></div>
+<div><svg viewBox="0 0 32 32"><path d="M2 5H30M7 3V14L16 20 25 14V3M16 20V30"/><circle cx="16" cy="13" r="3"/></svg><kbd>E</kbd></div>
+<div><svg viewBox="0 0 32 32"><path fill="currentColor" d="M18 2L6 18H14L12 30 26 12H18Z"/></svg><kbd id=power>Q</kbd></div></div>
+<div id=ammo><div><svg width="100" height="29" viewBox="0 0 100 29"><path fill="white" d="M0 9H25L28 5H44V8H70V11H98V15H68V17H55L59 26H49L45 18H34L29 27H21L24 16 14 15 0 21"/></svg><small id=weapon></small></div><div id=rounds></div></div>
+<div class=mid id=teams hidden><div>SAPPHIRE SOLDIERS<small>BLUE • DEFENDER</small></div><div>RUBY RAIDERS<small>RED • AGGRESSOR</small></div></div><div id=menu class=mid><div id=modeName>5v5 &nbsp; / &nbsp; PLANT &amp; DEFUSE</div><div id=brief><span id=task></span><br>Hold <kbd>G</kbd> to plant or defuse</div><div id=guide hidden><b>Before match &nbsp; 1 &nbsp; VEX / Overdrive &nbsp; · &nbsp; 2 &nbsp; ROOK / Armor &nbsp; · &nbsp; 3 &nbsp; ECHO / Heal</b><br><b>In match &nbsp; 1 Rifle · 2 SMG · 3 Pistol · 4 Sniper · Wheel Cycle</b><br>One life per round · Hold G for 3s to plant or 5s to defuse · 40s fuse<br>WASD Move &nbsp; · &nbsp; RMB Aim / LMB Fire &nbsp; · &nbsp; R Reload &nbsp; · &nbsp; Q Ability<br>F Mount for accuracy &nbsp; · &nbsp; Space Jump / climb &nbsp; · &nbsp; C Crouch<br>Shift Sprint &nbsp; · &nbsp; C while sprinting Slide &nbsp; · &nbsp; Z Prone<br>E Hang on window &nbsp; · &nbsp; W Peek &nbsp; · &nbsp; A/D Shimmy &nbsp; · &nbsp; E Drop</div><div id=options><button id=mapSwitch><kbd>M</kbd> CHANGE MAP</button><button id=teamSwitch><kbd>T</kbd> <span id=side>SAPPHIRE SOLDIERS</span> &nbsp; ⇄</button></div><button id=start>CLICK TO PLAY &nbsp; ›</button></div>
+<div id=hurt></div><div id=floorPlan hidden><h1>MERIDIAN</h1><canvas id=mapView width=1280 height=720></canvas><small>▲ YOU &nbsp; / &nbsp; ━ WINDOWS &nbsp; / &nbsp; A + B &nbsp; BOMB SITES</small></div></div>
+<div id=studio hidden>
+<header><small>OVERHANG &nbsp; / &nbsp; ARMORY</small><h1 id=studioName></h1><small id=studioType></small></header>
+<button id=closeStudio><kbd>V</kbd> BACK</button>
+<footer>
+<button id=switchFinish><kbd>T</kbd> <span id=studioTeam></span> &nbsp; ⇄</button>
+<div id=slots><button>1 &nbsp; AR-X4</button><button>2 &nbsp; E-7</button><button>3 &nbsp; P9-B</button><button>4 &nbsp; SR-8</button></div>
+<small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small>
+</footer>
+</div>
+<script type=module src="game.js"></script>
