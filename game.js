@@ -11,6 +11,10 @@ function polishBuyWeaponArt(){
   accent.id='gunAccent'+index;accent.setAttribute('x1','0');accent.setAttribute('y1','0');accent.setAttribute('x2','1');accent.setAttribute('y2','1')
   for(const [parent,offset,color] of [[metal,0,'#c3d6df'],[metal,.45,'#6e879a'],[metal,1,'#30485c'],[accent,0,'#8bdcff'],[accent,1,'#286aa0']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);parent.append(stop)}
   defs.append(metal,accent);svg.prepend(defs)
+  const nsEl=(tag,attrs={})=>{const node=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);return node}
+  const blueprint=nsEl('rect',{class:'blueprintBg',x:3,y:3,width:254,height:70,rx:3});svg.insertBefore(blueprint,svg.children[1])
+  const grid=nsEl('g',{class:'gridLine'});for(let x=18;x<260;x+=18)grid.append(nsEl('path',{d:`M${x} 4V72`}));for(let y=12;y<72;y+=12)grid.append(nsEl('path',{d:`M4 ${y}H256`}));svg.insertBefore(grid,svg.children[2])
+  const ortho=nsEl('g',{class:'ortho'});ortho.innerHTML=['<path d="M202 8h42v12h-42zM207 11h32v6h-32z"/><path d="M210 21v5M217 21v5M224 21v5M231 21v5"/><path class=measure d="M199 6h48M199 24h48"/>','<path d="M199 8h46v12h-46zM204 11h36v6h-36z"/><path d="M207 21v5M216 21v5M225 21v5M234 21v5"/><path class=measure d="M196 6h52M196 24h52"/>','<path d="M196 8h50v12h-50zM201 11h40v6h-40z"/><path d="M204 21v5M213 21v5M222 21v5M231 21v5"/><path class=measure d="M193 6h55M193 24h55"/>','<path d="M198 8h48v12h-48zM203 11h38v6h-38z"/><path d="M206 21v5M215 21v5M224 21v5M233 21v5"/><path class=measure d="M195 6h52M195 24h52"/>'][index];svg.insertBefore(ortho,svg.children[2])
   svg.querySelectorAll('.body').forEach(n=>n.style.fill=`url(#gunMetal${index})`)
   svg.querySelectorAll('.accent').forEach(n=>n.style.fill=`url(#gunAccent${index})`)
   const detail=document.createElementNS(ns,'g');detail.setAttribute('class','weaponDetails')
