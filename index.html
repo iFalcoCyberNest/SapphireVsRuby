@@ -119,7 +119,7 @@ button:hover{background:white}
 #buyMenu .buyCard b{position:absolute;right:14px;top:8px}
 #buyMenu .buyCard strong{display:block;margin:9px 0 10px;font:italic clamp(16px,1.64vw,21px) b}
 #buyMenu .buyCard small{margin:0 0 5px}
-#buyMenu .weaponArt{
+#buyMenu :is(.weaponArt,.grenadeArt){
  display:block;clear:both;width:100%;height:clamp(102px,19vh,170px);padding:9px 4px;margin-bottom:10px;
  stroke:#191919;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
  border-radius:4px;background:
@@ -127,7 +127,7 @@ button:hover{background:white}
  linear-gradient(90deg,#6e6e6e19 1px,transparent 1px) center/16px 16px,
  radial-gradient(ellipse at center,#f8f8f8,#d1d1d1);box-shadow:inset 0 0 0 1px #dadada
 }
-#buyMenu .buyCard:hover .weaponArt{box-shadow:0 0 14px #afafaf4d}
+#buyMenu button:hover :is(.weaponArt,.grenadeArt){box-shadow:0 0 14px #afafaf4d}
 @media(max-height:800px){
  #buyMenu{padding-top:14px;padding-bottom:8px}
  #buyMenu h1{margin:-29px 0 12px}
@@ -138,9 +138,14 @@ button:hover{background:white}
  #buyMenu h1{margin:4px 0 12px}
 }
 #buyMenu .buyCard span{display:block;border-top:1px solid #45627b;padding-top:9px;color:#bdcddd;font-size:11px;line-height:1.6}
-#buyMenu .utilityGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:760px;margin:0 auto}
-#buyMenu .utilityCard{text-align:center}
-#buyMenu .utilityCard strong{font:italic 21px b}
+#buyMenu .utilityGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1220px;margin:0 auto}
+#buyMenu .utilityCard{display:grid;grid-template-columns:32% 1fr;align-items:center;column-gap:14px;padding:10px}
+#buyMenu .grenadeArt{grid-row:1/4;height:88px;margin:0;padding:3px;stroke-width:2.3}
+#buyMenu .utilityCard strong{font:italic clamp(17px,1.7vw,21px) b}
+#buyMenu .utilityCard b{margin:0}
+@media(min-width:541px) and (max-width:860px){
+ #buyMenu .utilityCard{grid-template-columns:1fr;gap:5px;text-align:center}
+}
 #buyMenu .buyFooter{text-align:center;color:#9db7ce;margin:14px 0 0;font-size:12px}
 #buyMenu .buyBottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1220px;margin:14px auto 0}
 @media(max-width:540px){
@@ -205,6 +210,21 @@ button:hover{background:white}
   </pattern>
   <g id="pin" stroke="#1a1a1a" stroke-width="1.7">
    <circle r="5" fill="url(#tube)"/><path d="M-2 2L2 -2"/>
+  </g>
+  <linearGradient id="canister">
+   <stop stop-color="#363636"/><stop offset=".18" stop-color="#848484"/><stop offset=".44" stop-color="#595959"/>
+   <stop offset=".85" stop-color="#282828"/><stop offset="1" stop-color="#494949"/>
+  </linearGradient>
+  <g id="grenadeTop">
+   <path fill="url(#canister)" d="M26 36V16H51V36Z"/>
+   <path fill="url(#finish)" d="M20 16V9L24 5H56L70 28V98H63V31L52 15Z"/>
+   <circle cx="30" cy="10" r="2.5" fill="#c5c5c5"/>
+   <path fill="url(#tube)" d="M20 33V27L25 23H51L56 27V33Z"/>
+   <circle cx="60" cy="26" r="14" fill="none" stroke-width="6"/>
+   <circle cx="60" cy="26" r="14" fill="none" stroke="#bebebe" stroke-width="2.5"/>
+  </g>
+  <g id="flashVents" fill="#171717" stroke="#969696" stroke-width="1.2">
+   <ellipse cx="26" cy="0" rx="3.5" ry="5"/><ellipse cx="38" cy="0" rx="4.5" ry="5"/><ellipse cx="50" cy="0" rx="3.5" ry="5"/>
   </g>
   <g id="ports" stroke-width="2">
    <rect width="32" height="6" rx="3"/><rect x="40" width="32" height="6" rx="3"/><rect x="80" width="32" height="6" rx="3"/><rect x="120" width="32" height="6" rx="3"/>
@@ -309,7 +329,39 @@ button:hover{background:white}
  <use href="#pin" x="150" y="241"/><use href="#pin" x="191" y="241"/><use href="#pin" x="104" y="250"/><use href="#pin" x="308" y="242"/><use href="#pin" x="421" y="248"/><use href="#pin" x="528" y="248"/><use href="#pin" x="622" y="242"/><use href="#pin" x="720" y="242"/><use href="#pin" x="750" y="234"/><use href="#pin" x="425" y="187"/><use href="#pin" x="517" y="187"/>
 </svg>
 <span>DMG 110 &nbsp; · &nbsp; FIRE RATE 1.0<br>MAG 5 / 15</span></button></div>
-<div class=utilityGrid><button class=utilityCard id=buySmoke><strong>SMOKE GRENADE</strong><b>$300</b><small>12s vision blocker</small></button><button class=utilityCard id=buyFlash><strong>FLASH GRENADE</strong><b>$200</b><small>blinds nearby targets</small></button><button class=utilityCard id=buyFire><strong>FIRE GRENADE</strong><b>$450</b><small>burns an area for 5s</small></button></div><div class=buyBottom><div class=buySummary><h3>CURRENT LOADOUT</h3><strong id=buyLoadout>TACTICAL PISTOL</strong><span>Weapon and utility purchases carry into the next round.</span></div><div class=buySummary><h3>ECONOMY SUMMARY</h3><strong id=buyRemainingCredits>$8,500</strong><span>Buy phase ends when the timer reaches 0. Starting credits remain adjustable.</span></div></div><div class=buyFooter>Click an item to purchase &nbsp; · &nbsp; <kbd>B</kbd> CLOSE BUY MENU &nbsp; · &nbsp; <kbd>ESC</kbd> CLOSE</div></div>
+<div class=utilityGrid>
+<button class=utilityCard id=buySmoke>
+ <svg class="grenadeArt" viewBox="0 0 84 128" aria-hidden="true">
+  <use href="#grenadeTop"/>
+  <path fill="url(#canister)" d="M13 38Q13 32 21 32H55Q63 32 63 38V116H13Z"/>
+  <path fill="url(#finish)" d="M12 35H64V41H12ZM12 116H64V122H12Z"/>
+  <path fill="#ababab" stroke="none" d="M14 47H62V53H14ZM14 104H62V110H14Z"/>
+  <circle cx="38" cy="78" r="13" fill="none" stroke="#c9c9c9" stroke-width="6" stroke-linecap="butt" stroke-dasharray="8 2.2"/>
+  <circle cx="38" cy="78" r="6" fill="#c9c9c9" stroke="none"/>
+ </svg>
+ <strong>SMOKE GRENADE</strong><b>$300</b><small>12s vision blocker</small></button>
+<button class=utilityCard id=buyFlash>
+ <svg class="grenadeArt" viewBox="0 0 84 128" aria-hidden="true">
+  <use href="#grenadeTop"/>
+  <path fill="url(#canister)" d="M18 40H58V112H18Z"/>
+  <path fill="url(#finish)" d="M13 38L20 32H56L63 38V46H13ZM13 108H63V117L56 122H20L13 117Z"/>
+  <path fill="none" d="M24 33V46M52 33V46M24 108V121M52 108V121"/>
+  <use href="#flashVents" y="54"/><use href="#flashVents" y="69"/><use href="#flashVents" y="84"/><use href="#flashVents" y="99"/>
+ </svg>
+ <strong>FLASH GRENADE</strong><b>$200</b><small>blinds nearby targets</small></button>
+<button class=utilityCard id=buyFire>
+ <svg class="grenadeArt" viewBox="0 0 84 128" aria-hidden="true">
+  <use href="#grenadeTop"/>
+  <path fill="url(#canister)" d="M11 43L19 32H57L65 43V109L57 122H19L11 109Z"/>
+  <path fill="url(#finish)" d="M11 43L19 32H57L65 43V53H11ZM11 101H65V110L57 122H19L11 110Z"/>
+  <path fill="none" d="M11 43H65M23 43V53M53 43V53M23 101V117M53 101V117"/>
+  <rect x="16" y="59" width="8" height="36" rx="4" fill="#bcbcbc"/>
+  <rect x="31" y="56" width="14" height="42" rx="7" fill="#eeeeee" stroke-width="4"/>
+  <rect x="52" y="59" width="8" height="36" rx="4" fill="#bcbcbc"/>
+ </svg>
+ <strong>FIRE GRENADE</strong><b>$450</b><small>burns an area for 5s</small></button>
+</div>
+<div class=buyBottom><div class=buySummary><h3>CURRENT LOADOUT</h3><strong id=buyLoadout>TACTICAL PISTOL</strong><span>Weapon and utility purchases carry into the next round.</span></div><div class=buySummary><h3>ECONOMY SUMMARY</h3><strong id=buyRemainingCredits>$8,500</strong><span>Buy phase ends when the timer reaches 0. Starting credits remain adjustable.</span></div></div><div class=buyFooter>Click an item to purchase &nbsp; · &nbsp; <kbd>B</kbd> CLOSE BUY MENU &nbsp; · &nbsp; <kbd>ESC</kbd> CLOSE</div></div>
 <div id=matchInfo class=mid><div id=alive><b id=sapphireCount>5</b> ALIVE &nbsp; / &nbsp; <b id=rubyCount>5</b> ALIVE</div><div id=mission></div></div>
 <div id=result class=mid hidden></div><div id=watch class=mid></div>
 <div id=use class=mid hidden><span id=useText></span><div id=useBar></div></div>
