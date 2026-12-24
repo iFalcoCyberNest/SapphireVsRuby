@@ -710,7 +710,7 @@ function rubyHit(model,limit){
 
 // The round owns one objective. A dropped case stays in play until a Raider recovers it.
 const player={name:'YOU',get red(){return ruby},get pos(){return p},get hp(){return hp},set hp(v){hp=v}}
-const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=5,DEFUSE=5,CODE_LENGTH=4,CODE_TIME=5,BUY_TIME=25
+const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=5,DEFUSE=5,CODE_LENGTH=4,CODE_TIME=5,BUY_TIME=15
 let started=false,between=0,elapsed=0,outcome='',sites,siteRadius,planSite,watching=null,navigation,codePanel=null
 let credits=8500,buying=false,buyRemaining=0,utility={smoke:0,flash:0,fire:0},grenades=[],flashFx=0
 const utilityFx=new T.Group();scene.add(utilityFx)
@@ -769,6 +769,7 @@ function updateBuyHUD(){
  const panel=$('buyMenu');panel.hidden=!active||!buying
  if(panel.hidden)return
  const t=Math.max(0,Math.ceil(buyRemaining));$('buyClock').textContent='0:'+String(t).padStart(2,'0');$('buyCredits').textContent='$'+credits.toLocaleString()
+ $('buyLoadout').textContent=kit[slot].name;$('buyRemainingCredits').textContent='$'+credits.toLocaleString()
  $('smokeCount').textContent=utility.smoke;$('flashCount').textContent=utility.flash;$('fireCount').textContent=utility.fire
 }
 function closeBuy(){if(!buying)return;buying=false;$('buyMenu').hidden=true;message('BUY PHASE ENDED')}

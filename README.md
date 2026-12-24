@@ -14,7 +14,7 @@ In this first-person hero shooter, every hero can mount a weapon on cover, climb
 
 The default match is **5v5 Plant & Defuse** on [Meridian](Map.png). You play with four AI teammates against five AI opponents. Each player has one life per round. The first team to win five rounds wins the match.
 
-Each round opens with a 25-second buy phase. Start with $8,500, purchase a rifle, SMG, pistol, sniper rifle, or team-colored utility. Winning awards $3,500 and losing awards $1,900. Smoke blocks sight, flash briefly blinds the screen, and fire damages players inside its area.
+Each round opens with a 15-second buy phase. Start with $8,500 for now, purchase a rifle, SMG, pistol, sniper rifle, or team-colored utility. Winning awards $3,500 and losing awards $1,900. Smoke blocks sight, flash briefly blinds the screen, and fire damages players inside its area.
 
 ## Play the objective
 

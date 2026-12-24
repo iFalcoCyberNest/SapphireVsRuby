@@ -5,7 +5,7 @@ const {chromium}=require('playwright')
   const p=await b.newPage({viewport:{width:1280,height:720}})
   await p.context().setOffline(true)
   const demo=`
-   started=true;active=true;credits=8500;buying=true;buyRemaining=25;updateBuyHUD();document.title='buy-preview'
+   started=true;active=true;credits=8500;buying=true;buyRemaining=15;updateBuyHUD();document.title='buy-preview'
   `
   await p.setContent(require('fs').readFileSync('Overhang.html','utf8').replace('frame(last)',()=>demo))
   await p.waitForFunction(()=>document.title==='buy-preview')
