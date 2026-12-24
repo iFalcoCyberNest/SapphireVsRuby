@@ -18,8 +18,8 @@ The default match is **5v5 Plant & Defuse** on [Meridian](Map.png). You play wit
 
 ## Play the objective
 
-- **Ruby Raiders** have two minutes to plant at A or B. Stand still inside the site and hold **G** for three seconds. If the carrier falls, another Raider can recover the dropped bomb by walking over it.
-- **Sapphire Soldiers** defend both sites. After a plant, locate the bomb and hold **G** next to it for five seconds to defuse. The fuse runs for 40 seconds, even if every Raider is down.
+- **Ruby Raiders** have two minutes to plant at A or B. Stand inside the site and hold **G** to open the red phone-like armer. It automatically enters a random four-digit arm code for five seconds, shows **ARMING…**, then shows **ARMED** and places the device on the floor. If the carrier falls, another Raider can recover the dropped phone by walking over it.
+- **Sapphire Soldiers** defend both sites. After a plant, locate the phone and hold **G**. The blue defuser automatically enters the displayed arm code in reverse for five seconds, shows **DEFUSING…**, then shows **DEFUSED**. Releasing **G** cancels an active sequence. The fuse runs for 40 seconds, even if every Raider is down.
 
 ## Controls
 
@@ -36,7 +36,7 @@ The default match is **5v5 Plant & Defuse** on [Meridian](Map.png). You play wit
 | Fire, aim, reload | Left mouse, right mouse, R |
 | Select rifle, SMG, pistol, or sniper rifle | 1–4 or mouse wheel |
 | Activate Overdrive, Armor, or Heal | Q |
-| Plant or defuse | Hold G |
+| Arm or defuse the phone | Hold G near the objective |
 | View Meridian map, controls, or armory | Tab, H, V |
 | Pause | Esc |
 

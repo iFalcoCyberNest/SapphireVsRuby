@@ -710,8 +710,8 @@ function rubyHit(model,limit){
 
 // The round owns one objective. A dropped case stays in play until a Raider recovers it.
 const player={name:'YOU',get red(){return ruby},get pos(){return p},get hp(){return hp},set hp(v){hp=v}}
-const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=3,DEFUSE=5
-let started=false,between=0,elapsed=0,outcome='',sites,siteRadius,planSite,watching=null,navigation
+const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=5,DEFUSE=5,CODE_LENGTH=4,CODE_TIME=5
+let started=false,between=0,elapsed=0,outcome='',sites,siteRadius,planSite,watching=null,navigation,codePanel=null
 let bomb
 const playing=()=>active&&!between&&hp>0&&!over
 const teamCount=red=>roster.filter(a=>a.red===red&&a.hp>0).length
@@ -719,12 +719,27 @@ const siteName=i=>i?'B':'A'
 const siteOf=a=>a.pos.y<.1?sites.findIndex(s=>s.distanceTo(a.pos)<=siteRadius):-1
 const device=new T.Group()
 scene.add(device)
-part(device,0,.13,0,.62,.26,.42,0x232b34)
-part(device,0,.26,0,.58,.045,.39,0xf7aa23)
-for(const side of [-1,1])part(device,side*.2,.155,0,.054,.31,.445,0x151d29)
-const beacon=part(device,0,.31,0,.18,.06,.13,0xff4635)
+part(device,0,.11,0,.72,.20,.44,0x202b3d)
+part(device,0,.22,.005,.64,.025,.36,0x0a1a2b)
+const phoneScreen=part(device,0,.238,.005,.50,.014,.22,0x59d4e8)
+part(device,0,.248,-.16,.34,.025,.03,0x182638)
+for(const x of [-.11,0,.11])for(const z of [-.105,-.045,.015])part(device,x,.251,z,.055,.018,.026,0x6c8ea1)
+for(const side of [-1,1])part(device,side*.31,.14,0,.035,.15,.37,0x0c1421)
+const beacon=part(device,0,.28,.16,.10,.035,.05,0xff4635)
 beacon.material=new T.MeshBasicMaterial({color:0xff3526})
 device.visible=false
+const phoneCanvas=document.createElement('canvas');phoneCanvas.width=512;phoneCanvas.height=256
+const phoneCtx=phoneCanvas.getContext('2d'),phoneTexture=new T.CanvasTexture(phoneCanvas)
+phoneTexture.colorSpace=T.SRGBColorSpace;phoneScreen.material=new T.MeshBasicMaterial({map:phoneTexture})
+function updateDeviceScreen(text='ARM',state='idle'){
+ phoneCtx.fillStyle='#06131c';phoneCtx.fillRect(0,0,512,256)
+ const blue=state==='defusing'||state==='defused',done=state==='armed'||state==='defused'
+ phoneCtx.fillStyle=blue?'#58b9ff':state==='arming'||state==='armed'?'#ff5368':'#c9ff71'
+ phoneCtx.font='bold 46px monospace';phoneCtx.textAlign='center';phoneCtx.fillText(done?state.toUpperCase():text,256,155)
+ phoneCtx.fillStyle=blue?'#58b9ff':state==='arming'||state==='armed'?'#ff5368':'#49b9d3';phoneCtx.font='bold 18px sans-serif';phoneCtx.fillText(state==='defusing'?'DEFUSING...':state==='defused'?'SECURED / DEFUSED':state==='arming'?'ARMING...':state==='armed'?'FULLY ARMED':'SECURE LINK',256,42)
+ phoneTexture.needsUpdate=true
+}
+updateDeviceScreen()
 
 // Walkable ground graph shared by bots. Route searches are cached per destination.
 function groundGraph(){
@@ -811,6 +826,7 @@ function configureMap(){
  navigation=groundGraph()
 }
 function resetRound(){
+ closeCodePanel()
  spawn();keys={};fire=false;watching=null;between=0;elapsed=0;clock=ROUND;outcome='';notice=0
  $('status').textContent='';$('result').hidden=true
  planSite=(score[0]+score[1])%2
@@ -828,8 +844,9 @@ function resetRound(){
   a.roaming=defaultArena&&rank===4
   a.model.updateMatrixWorld(true)
  }
- bomb={carrier:ruby?player:bots.find(a=>a.red&&a.rank===0),pos:null,planted:false,site:-1,user:null,progress:0}
+ bomb={carrier:ruby?player:bots.find(a=>a.red&&a.rank===0),pos:null,planted:false,site:-1,user:null,progress:0,code:String(Math.floor(1000+Math.random()*9000)),entry:''}
  device.visible=false
+ updateDeviceScreen()
  $('roundLabel').textContent='ROUND '+(score[0]+score[1]+1)+'  /  FIRST TO '+WIN
 }
 function guardPoint(a,index){
@@ -840,6 +857,53 @@ function guardPoint(a,index){
 function releaseUse(){
  bomb.user=null;bomb.progress=0
 }
+function closeCodePanel(){
+ codePanel=null
+ const panel=$('codePanel');if(panel)panel.hidden=true
+}
+function openCodePanel(mode){
+ if(!playing()||!bomb)return
+ if(mode==='plant'&&!ruby||mode==='defuse'&&ruby)return
+ codePanel={mode,entry:'',expected:mode==='plant'?bomb.code:bomb.code.split('').reverse().join(''),progress:0,phase:'active',completeTimer:0,bad:false}
+ $('codePanel').hidden=false
+ $('codePanel').className=mode==='plant'?'arm':'defuse'
+ $('codeTitle').textContent=mode==='plant'?'PHONE ARMER':'PHONE DEFUSER'
+ $('codeSub').textContent=mode==='plant'?'RUBY RAIDERS  /  ARMING':'SAPPHIRE SOLDIERS  /  DEFUSING'
+ $('codeHint').innerHTML=mode==='plant'?'ARMING...  ·  HOLD <kbd>G</kbd>':'DEFUSING...  ·  HOLD <kbd>G</kbd>'
+ updateDeviceScreen(bomb.code,mode==='plant'?'arming':'defusing')
+ $('codeDisplay').classList.remove('bad')
+ updateCodePanel()
+}
+function updateCodePanel(){
+ if(!codePanel)return
+ $('codeDisplay').textContent=codePanel.entry.padEnd(CODE_LENGTH,'•')
+}
+function plantFromPlayer(){
+ if(!bomb||bomb.carrier!==player)return
+ bomb.site=siteOf(player);bomb.carrier=null;bomb.pos=player.pos.clone();bomb.pos.y=0
+ bomb.planted=true;clock=FUSE;releaseUse();updateDeviceScreen(bomb.code,'armed')
+ for(const a of bots)a.guard=guardPoint(a,bomb.site)
+ closeCodePanel();message('PHONE PLANTED  /  '+siteName(bomb.site));sound(700)
+}
+function animateCodePanel(dt){
+ if(!codePanel)return
+ if(codePanel.phase==='active'){
+  if(!keys.KeyG){closeCodePanel();return}
+  codePanel.progress=Math.min(1,codePanel.progress+dt/CODE_TIME)
+  const count=Math.min(CODE_LENGTH,Math.floor(codePanel.progress*(CODE_LENGTH+1)))
+  codePanel.entry=codePanel.expected.slice(0,count)
+  updateCodePanel();updateDeviceScreen(bomb.code,codePanel.mode==='plant'?'arming':'defusing')
+  if(codePanel.progress>=1){
+   codePanel.phase='complete';codePanel.completeTimer=.72
+   $('codeDisplay').textContent=codePanel.mode==='plant'?'ARMED':'DEFUSED'
+   $('codeHint').innerHTML=codePanel.mode==='plant'?'ARMED  ·  DEVICE READY':'DEFUSED  ·  SITE SECURED'
+   updateDeviceScreen(bomb.code,codePanel.mode==='plant'?'armed':'defused')
+  }
+ }else if((codePanel.completeTimer-=dt)<=0){
+  if(codePanel.mode==='plant')plantFromPlayer()
+  else {closeCodePanel();finishRound(false,'BOMB DEFUSED')}
+ }
+}
 function takeDown(a){
  a.hp=0
  if(a===bomb.user)releaseUse()
@@ -848,6 +912,7 @@ function takeDown(a){
   message('BOMB DROPPED')
  }
  if(a===player){
+  closeCodePanel()
   fire=aiming=false;zoom=0;keys={};state=null;damage=.3
   message('DOWN  /  SPECTATING')
  }else{
@@ -857,7 +922,7 @@ function takeDown(a){
 function finishRound(red,reason){
  if(over||between)return
  score[+red]++
- releaseUse();fire=aiming=false;zoom=0;keys={};between=4
+ closeCodePanel();releaseUse();fire=aiming=false;zoom=0;keys={};between=4
  outcome=reason
  const won=ruby===red
  over=score[+red]===WIN
@@ -879,25 +944,27 @@ function tickObjective(dt){
  if(!redAlive&&!bomb.planted){finishRound(false,'ATTACKERS DOWN');return}
  const before=clock
  clock-=dt
+ if(codePanel){animateCodePanel(dt);if(codePanel)return}
  if(!bomb.carrier&&!bomb.planted){
   const found=roster.find(a=>a.red&&a.hp>0&&a.pos.distanceTo(bomb.pos)<1.22)
   if(found){bomb.carrier=found;bomb.pos=null;message(found===player?'BOMB RECOVERED':found.name+' HAS THE BOMB')}
  }
  if(bomb.planted&&Math.floor(before)!==Math.floor(clock))sound(clock<10?940:560)
  // Manual interaction takes priority when a teammate has started a defuse.
- let user=keys.KeyG&&canUse(player)?player:null
- if(!user&&bomb.user!==player&&bomb.user&&canUse(bomb.user))user=bomb.user
+ let user=null
+ if(bomb.user!==player&&bomb.user&&canUse(bomb.user))user=bomb.user
  if(!user)user=bots.find(a=>canUse(a))||null
- if(user!==bomb.user){releaseUse();bomb.user=user}
+ if(user!==bomb.user){releaseUse();bomb.user=user;updateDeviceScreen(bomb.code,bomb.planted?'defusing':'arming')}
  const required=bomb.planted?DEFUSE:PLANT
  if(user){
   bomb.progress+=Math.min(dt,before)
   if(bomb.progress+1e-7>=required){
-   if(bomb.planted){finishRound(false,'BOMB DEFUSED');return}
+   if(bomb.planted){updateDeviceScreen(bomb.code,'defused');finishRound(false,'BOMB DEFUSED');return}
+   if(user===player){plantFromPlayer();return}
    bomb.site=siteOf(user);bomb.carrier=null;bomb.pos=user.pos.clone();bomb.pos.y=0
-   bomb.planted=true;clock=FUSE;releaseUse()
+ bomb.planted=true;clock=FUSE;releaseUse();updateDeviceScreen(bomb.code,'armed')
    for(const a of bots)a.guard=guardPoint(a,bomb.site)
-   message('BOMB PLANTED  /  '+siteName(bomb.site));sound(700)
+   message('PHONE PLANTED  /  '+siteName(bomb.site));sound(700)
    return
   }
  }
@@ -910,7 +977,7 @@ function updateObjectiveHUD(){
  const carry=bomb.carrier===player,alive=hp>0
  const eye=watching?.pos||p
  const distance=bomb.pos?Math.round(eye.distanceTo(bomb.pos)):0
- const title=bomb.planted?'BOMB AT '+siteName(bomb.site)+'  ·  '+distance+' m':!bomb.carrier?'BOMB DROPPED':carry?'CARRYING BOMB':ruby?'ESCORT '+bomb.carrier.name:'DEFEND A + B'
+ const title=bomb.planted?'PHONE AT '+siteName(bomb.site)+'  ·  '+distance+' m':!bomb.carrier?'PHONE DROPPED':carry?'CARRYING PHONE':ruby?'ESCORT '+bomb.carrier.name:'DEFEND A + B'
  $('mission').textContent=title
  $('mission').classList.toggle('urgent',bomb.planted)
  $('sapphireCount').textContent=teamCount(false)
@@ -919,11 +986,11 @@ function updateObjectiveHUD(){
  $('task').textContent=ruby?'Plant at A or B, then defend the bomb.':'Protect A and B. Defuse any planted bomb.'
  const work=bomb.user
  let hint=''
- if(!between&&alive&&canUse(player))hint='<kbd>G</kbd> HOLD TO '+(bomb.planted?'DEFUSE':'PLANT AT '+siteName(siteOf(player)))
- else if(!between&&alive&&!state&&((carry&&siteOf(player)>=0)||(bomb.planted&&!ruby&&p.distanceTo(bomb.pos)<1.85)))hint='STOP MOVING TO '+(carry?'PLANT':'DEFUSE')
+ if(!between&&alive&&canUse(player))hint='<kbd>G</kbd> ENTER '+(bomb.planted?'REVERSE CODE TO DEFUSE':'ARM CODE TO PLANT AT '+siteName(siteOf(player)))
+ else if(!between&&alive&&!state&&((carry&&siteOf(player)>=0)||(bomb.planted&&!ruby&&p.distanceTo(bomb.pos)<1.85)))hint='STOP MOVING TO '+(carry?'ENTER ARM CODE':'ENTER REVERSE CODE')
  if(!alive||bomb.user===player)$('prompt').textContent=''
  else if(hint)$('prompt').innerHTML=hint
- $('use').hidden=!work||!!between
+ $('use').hidden=!work||!!between||!!codePanel
  if(work){
   $('useText').textContent=(work===player?'YOU':work.name)+(bomb.planted?' · DEFUSING':' · PLANTING')
   $('useBar').style.width=100*bomb.progress/(bomb.planted?DEFUSE:PLANT)+'%'
@@ -1174,6 +1241,11 @@ addEventListener('resize',()=>inspection.dirty=true)
 onkeydown=e=>{
  if(e.code==='Tab')e.preventDefault()
  if(e.repeat)return
+ if(codePanel){
+  e.preventDefault()
+  if(e.code==='Escape'){closeCodePanel();return}
+  return
+ }
  if(e.code==='KeyV'){$('floorPlan').hidden=true;toggleStudio();return}
  if(inspection.open){
   if(e.code==='Escape')toggleStudio()
@@ -1187,11 +1259,15 @@ onkeydown=e=>{
  if(active&&['1','2','3','4'].includes(e.key)){swap(+e.key-1);return}
  if(e.code==='KeyT'){changeTeam();return}
  if(e.code==='KeyH'){if(active){pause();$('guide').hidden=false}else $('guide').hidden=!$('guide').hidden;$('teams').hidden=$('guide').hidden;idle=false;return}
+ if(e.code==='KeyG'&&playing()){
+  if(bomb.planted&&canUse(player)){keys.KeyG=true;openCodePanel('defuse');return}
+  if(!bomb.planted&&bomb.carrier===player&&canUse(player)){keys.KeyG=true;openCodePanel('plant');return}
+ }
  if(e.code==='Escape'&&active)pause()
  if(['1','2','3'].includes(e.key)&&!active&&(!started||over)){hero=+e.key-1;spawn();message(heroes[hero][0]);return}
  if(playing()){keys[e.code]=true;action(e.code)}
 }
-onkeyup=e=>{keys[e.code]=false;if(e.code==='Tab')$('floorPlan').hidden=true}
+onkeyup=e=>{keys[e.code]=false;if(e.code==='KeyG'&&codePanel?.phase==='active')closeCodePanel();if(e.code==='Tab')$('floorPlan').hidden=true}
 onwheel=e=>{
  if(!inspection.open){swap((slot+Math.sign(e.deltaY)+4)%4);return}
  inspection.scale=clamp(inspection.scale*Math.exp(-e.deltaY*.0015),.64,3)

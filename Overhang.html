@@ -91,6 +91,22 @@ button:hover{background:white}
 #mission.urgent{color:white;background:#c52c43}
 #deviceMark{padding:3px 7px;border-radius:3px;background:#121e30e0;color:#ffdc70;font-size:12px;transform:translate(-50%,-100%)}
 #deviceMark:after{content:'';position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#ffdc70}
+#codePanel{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:#07101dcc;pointer-events:none}
+#codePanel[hidden]{display:none}
+#codePanel.arm{background:#3b0a10d9}
+#codePanel.defuse{background:#071f42d9}
+#codePanel .phone{width:min(360px,78vw);padding:22px 22px 18px;border:2px solid #7ce8ff;border-radius:22px;background:linear-gradient(145deg,#23394d,#0c1727 70%);box-shadow:0 18px 55px #000b,0 0 0 5px #10283d}
+#codePanel h2{margin:0 0 3px;font:italic 29px b;letter-spacing:1px;color:#e9fcff}
+#codePanel small{color:#7ce8ff;font-size:10px}
+#codePanel .screen{margin:16px 0 13px;padding:14px 12px;border:1px solid #48bdd8;border-radius:6px;background:#06131c;color:#c9ff71;text-align:center;font:italic 26px b;letter-spacing:7px;box-shadow:inset 0 0 18px #062d3a}
+#codePanel.arm .phone{border-color:#ff5368;box-shadow:0 18px 55px #000b,0 0 0 5px #521522}
+#codePanel.defuse .phone{border-color:#58b9ff;box-shadow:0 18px 55px #000b,0 0 0 5px #103866}
+#codePanel.arm .screen{border-color:#ff5368;color:#ff8b98;box-shadow:inset 0 0 18px #3d0911}
+#codePanel.defuse .screen{border-color:#58b9ff;color:#a9ddff;box-shadow:inset 0 0 18px #082b52}
+#codePanel .screen.bad{color:#ff7181}
+#codePanel .hint{color:#d6e7f1;text-align:center;font-size:11px;letter-spacing:.7px}
+#codePanel .keys{display:flex;justify-content:center;gap:7px;margin-top:13px}
+#codePanel kbd{min-width:27px;text-align:center;background:#d9f6ff;color:#112335}
 #modeName{font:italic 24px b;letter-spacing:1.2px;margin:0 0 3px;text-shadow:0 2px 4px #000}
 #brief{font:700 13px s;margin:0 auto 10px;padding:9px 15px;border-radius:4px;background:#0d1c32f2}
 #brief kbd{font-size:12px;background:var(--lime)}
@@ -112,6 +128,7 @@ button:hover{background:white}
 <div id=brand><i></i> OVERHANG<small id=arena>MERIDIAN</small><button id=showPlan><kbd>TAB</kbd> MAP</button></div>
 <div id=score class=mid><b id=blue>0</b><div id=time>02:00</div><span id=red>0</span><small id=roundLabel>ROUND 1 / FIRST TO 5</small></div>
 <div id=deviceMark class=mid hidden></div>
+<div id=codePanel hidden><div class=phone><h2 id=codeTitle>PHONE ARMER</h2><small id=codeSub>SECURE DEVICE LINK</small><div id=codeDisplay class=screen>••••</div><div id=codeHint class=hint>HOLD <kbd>G</kbd> TO START</div><div class=keys><kbd>•</kbd><kbd>•</kbd><kbd>•</kbd><kbd>•</kbd></div></div></div>
 <div id=matchInfo class=mid><div id=alive><b id=sapphireCount>5</b> ALIVE &nbsp; / &nbsp; <b id=rubyCount>5</b> ALIVE</div><div id=mission></div></div>
 <div id=result class=mid hidden></div><div id=watch class=mid></div>
 <div id=use class=mid hidden><span id=useText></span><div id=useBar></div></div>
@@ -133,7 +150,7 @@ button:hover{background:white}
 <div><svg viewBox="0 0 32 32"><path d="M2 5H30M7 3V14L16 20 25 14V3M16 20V30"/><circle cx="16" cy="13" r="3"/></svg><kbd>E</kbd></div>
 <div><svg viewBox="0 0 32 32"><path fill="currentColor" d="M18 2L6 18H14L12 30 26 12H18Z"/></svg><kbd id=power>Q</kbd></div></div>
 <div id=ammo><div><svg width="100" height="29" viewBox="0 0 100 29"><path fill="white" d="M0 9H25L28 5H44V8H70V11H98V15H68V17H55L59 26H49L45 18H34L29 27H21L24 16 14 15 0 21"/></svg><small id=weapon></small></div><div id=rounds></div></div>
-<div class=mid id=teams hidden><div>SAPPHIRE SOLDIERS<small>BLUE • DEFENDER</small></div><div>RUBY RAIDERS<small>RED • AGGRESSOR</small></div></div><div id=menu class=mid><div id=modeName>5v5 &nbsp; / &nbsp; PLANT &amp; DEFUSE</div><div id=brief><span id=task></span><br>Hold <kbd>G</kbd> to plant or defuse</div><div id=guide hidden><b>Before match &nbsp; 1 &nbsp; VEX / Overdrive &nbsp; · &nbsp; 2 &nbsp; ROOK / Armor &nbsp; · &nbsp; 3 &nbsp; ECHO / Heal</b><br><b>In match &nbsp; 1 Rifle · 2 SMG · 3 Pistol · 4 Sniper · Wheel Cycle</b><br>One life per round · Hold G for 3s to plant or 5s to defuse · 40s fuse<br>WASD Move &nbsp; · &nbsp; RMB Aim / LMB Fire &nbsp; · &nbsp; R Reload &nbsp; · &nbsp; Q Ability<br>F Mount for accuracy &nbsp; · &nbsp; Space Jump / climb &nbsp; · &nbsp; C Crouch<br>Shift Sprint &nbsp; · &nbsp; C while sprinting Slide &nbsp; · &nbsp; Z Prone<br>E Hang on window &nbsp; · &nbsp; W Peek &nbsp; · &nbsp; A/D Shimmy &nbsp; · &nbsp; E Drop</div><div id=options><button id=mapSwitch><kbd>M</kbd> CHANGE MAP</button><button id=teamSwitch><kbd>T</kbd> <span id=side>SAPPHIRE SOLDIERS</span> &nbsp; ⇄</button></div><button id=start>CLICK TO PLAY &nbsp; ›</button></div>
+<div class=mid id=teams hidden><div>SAPPHIRE SOLDIERS<small>BLUE • DEFENDER</small></div><div>RUBY RAIDERS<small>RED • AGGRESSOR</small></div></div><div id=menu class=mid><div id=modeName>5v5 &nbsp; / &nbsp; PLANT &amp; DEFUSE</div><div id=brief><span id=task></span><br>Hold <kbd>G</kbd> for 5 seconds to arm or defuse</div><div id=guide hidden><b>Before match &nbsp; 1 &nbsp; VEX / Overdrive &nbsp; · &nbsp; 2 &nbsp; ROOK / Armor &nbsp; · &nbsp; 3 &nbsp; ECHO / Heal</b><br><b>In match &nbsp; 1 Rifle · 2 SMG · 3 Pistol · 4 Sniper · Wheel Cycle</b><br>One life per round · Hold G for 5s to arm or defuse · 40s fuse<br>WASD Move &nbsp; · &nbsp; RMB Aim / LMB Fire &nbsp; · &nbsp; R Reload &nbsp; · &nbsp; Q Ability<br>F Mount for accuracy &nbsp; · &nbsp; Space Jump / climb &nbsp; · &nbsp; C Crouch<br>Shift Sprint &nbsp; · &nbsp; C while sprinting Slide &nbsp; · &nbsp; Z Prone<br>E Hang on window &nbsp; · &nbsp; W Peek &nbsp; · &nbsp; A/D Shimmy &nbsp; · &nbsp; E Drop</div><div id=options><button id=mapSwitch><kbd>M</kbd> CHANGE MAP</button><button id=teamSwitch><kbd>T</kbd> <span id=side>SAPPHIRE SOLDIERS</span> &nbsp; ⇄</button></div><button id=start>CLICK TO PLAY &nbsp; ›</button></div>
 <div id=hurt></div><div id=floorPlan hidden><h1>MERIDIAN</h1><canvas id=mapView width=1280 height=720></canvas><small>▲ YOU &nbsp; / &nbsp; ━ WINDOWS &nbsp; / &nbsp; A + B &nbsp; BOMB SITES</small></div></div>
 <div id=studio hidden>
 <header><small>OVERHANG &nbsp; / &nbsp; ARMORY</small><h1 id=studioName></h1><small id=studioType></small></header>
@@ -857,8 +874,8 @@ function rubyHit(model,limit){
 
 // The round owns one objective. A dropped case stays in play until a Raider recovers it.
 const player={name:'YOU',get red(){return ruby},get pos(){return p},get hp(){return hp},set hp(v){hp=v}}
-const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=3,DEFUSE=5
-let started=false,between=0,elapsed=0,outcome='',sites,siteRadius,planSite,watching=null,navigation
+const roster=[player,...bots],score=[0,0],WIN=5,ROUND=120,FUSE=40,PLANT=5,DEFUSE=5,CODE_LENGTH=4,CODE_TIME=5
+let started=false,between=0,elapsed=0,outcome='',sites,siteRadius,planSite,watching=null,navigation,codePanel=null
 let bomb
 const playing=()=>active&&!between&&hp>0&&!over
 const teamCount=red=>roster.filter(a=>a.red===red&&a.hp>0).length
@@ -866,12 +883,27 @@ const siteName=i=>i?'B':'A'
 const siteOf=a=>a.pos.y<.1?sites.findIndex(s=>s.distanceTo(a.pos)<=siteRadius):-1
 const device=new T.Group()
 scene.add(device)
-part(device,0,.13,0,.62,.26,.42,0x232b34)
-part(device,0,.26,0,.58,.045,.39,0xf7aa23)
-for(const side of [-1,1])part(device,side*.2,.155,0,.054,.31,.445,0x151d29)
-const beacon=part(device,0,.31,0,.18,.06,.13,0xff4635)
+part(device,0,.11,0,.72,.20,.44,0x202b3d)
+part(device,0,.22,.005,.64,.025,.36,0x0a1a2b)
+const phoneScreen=part(device,0,.238,.005,.50,.014,.22,0x59d4e8)
+part(device,0,.248,-.16,.34,.025,.03,0x182638)
+for(const x of [-.11,0,.11])for(const z of [-.105,-.045,.015])part(device,x,.251,z,.055,.018,.026,0x6c8ea1)
+for(const side of [-1,1])part(device,side*.31,.14,0,.035,.15,.37,0x0c1421)
+const beacon=part(device,0,.28,.16,.10,.035,.05,0xff4635)
 beacon.material=new T.MeshBasicMaterial({color:0xff3526})
 device.visible=false
+const phoneCanvas=document.createElement('canvas');phoneCanvas.width=512;phoneCanvas.height=256
+const phoneCtx=phoneCanvas.getContext('2d'),phoneTexture=new T.CanvasTexture(phoneCanvas)
+phoneTexture.colorSpace=T.SRGBColorSpace;phoneScreen.material=new T.MeshBasicMaterial({map:phoneTexture})
+function updateDeviceScreen(text='ARM',state='idle'){
+ phoneCtx.fillStyle='#06131c';phoneCtx.fillRect(0,0,512,256)
+ const blue=state==='defusing'||state==='defused',done=state==='armed'||state==='defused'
+ phoneCtx.fillStyle=blue?'#58b9ff':state==='arming'||state==='armed'?'#ff5368':'#c9ff71'
+ phoneCtx.font='bold 46px monospace';phoneCtx.textAlign='center';phoneCtx.fillText(done?state.toUpperCase():text,256,155)
+ phoneCtx.fillStyle=blue?'#58b9ff':state==='arming'||state==='armed'?'#ff5368':'#49b9d3';phoneCtx.font='bold 18px sans-serif';phoneCtx.fillText(state==='defusing'?'DEFUSING...':state==='defused'?'SECURED / DEFUSED':state==='arming'?'ARMING...':state==='armed'?'FULLY ARMED':'SECURE LINK',256,42)
+ phoneTexture.needsUpdate=true
+}
+updateDeviceScreen()
 
 // Walkable ground graph shared by bots. Route searches are cached per destination.
 function groundGraph(){
@@ -958,6 +990,7 @@ function configureMap(){
  navigation=groundGraph()
 }
 function resetRound(){
+ closeCodePanel()
  spawn();keys={};fire=false;watching=null;between=0;elapsed=0;clock=ROUND;outcome='';notice=0
  $('status').textContent='';$('result').hidden=true
  planSite=(score[0]+score[1])%2
@@ -975,8 +1008,9 @@ function resetRound(){
   a.roaming=defaultArena&&rank===4
   a.model.updateMatrixWorld(true)
  }
- bomb={carrier:ruby?player:bots.find(a=>a.red&&a.rank===0),pos:null,planted:false,site:-1,user:null,progress:0}
+ bomb={carrier:ruby?player:bots.find(a=>a.red&&a.rank===0),pos:null,planted:false,site:-1,user:null,progress:0,code:String(Math.floor(1000+Math.random()*9000)),entry:''}
  device.visible=false
+ updateDeviceScreen()
  $('roundLabel').textContent='ROUND '+(score[0]+score[1]+1)+'  /  FIRST TO '+WIN
 }
 function guardPoint(a,index){
@@ -987,6 +1021,53 @@ function guardPoint(a,index){
 function releaseUse(){
  bomb.user=null;bomb.progress=0
 }
+function closeCodePanel(){
+ codePanel=null
+ const panel=$('codePanel');if(panel)panel.hidden=true
+}
+function openCodePanel(mode){
+ if(!playing()||!bomb)return
+ if(mode==='plant'&&!ruby||mode==='defuse'&&ruby)return
+ codePanel={mode,entry:'',expected:mode==='plant'?bomb.code:bomb.code.split('').reverse().join(''),progress:0,phase:'active',completeTimer:0,bad:false}
+ $('codePanel').hidden=false
+ $('codePanel').className=mode==='plant'?'arm':'defuse'
+ $('codeTitle').textContent=mode==='plant'?'PHONE ARMER':'PHONE DEFUSER'
+ $('codeSub').textContent=mode==='plant'?'RUBY RAIDERS  /  ARMING':'SAPPHIRE SOLDIERS  /  DEFUSING'
+ $('codeHint').innerHTML=mode==='plant'?'ARMING...  ·  HOLD <kbd>G</kbd>':'DEFUSING...  ·  HOLD <kbd>G</kbd>'
+ updateDeviceScreen(bomb.code,mode==='plant'?'arming':'defusing')
+ $('codeDisplay').classList.remove('bad')
+ updateCodePanel()
+}
+function updateCodePanel(){
+ if(!codePanel)return
+ $('codeDisplay').textContent=codePanel.entry.padEnd(CODE_LENGTH,'•')
+}
+function plantFromPlayer(){
+ if(!bomb||bomb.carrier!==player)return
+ bomb.site=siteOf(player);bomb.carrier=null;bomb.pos=player.pos.clone();bomb.pos.y=0
+ bomb.planted=true;clock=FUSE;releaseUse();updateDeviceScreen(bomb.code,'armed')
+ for(const a of bots)a.guard=guardPoint(a,bomb.site)
+ closeCodePanel();message('PHONE PLANTED  /  '+siteName(bomb.site));sound(700)
+}
+function animateCodePanel(dt){
+ if(!codePanel)return
+ if(codePanel.phase==='active'){
+  if(!keys.KeyG){closeCodePanel();return}
+  codePanel.progress=Math.min(1,codePanel.progress+dt/CODE_TIME)
+  const count=Math.min(CODE_LENGTH,Math.floor(codePanel.progress*(CODE_LENGTH+1)))
+  codePanel.entry=codePanel.expected.slice(0,count)
+  updateCodePanel();updateDeviceScreen(bomb.code,codePanel.mode==='plant'?'arming':'defusing')
+  if(codePanel.progress>=1){
+   codePanel.phase='complete';codePanel.completeTimer=.72
+   $('codeDisplay').textContent=codePanel.mode==='plant'?'ARMED':'DEFUSED'
+   $('codeHint').innerHTML=codePanel.mode==='plant'?'ARMED  ·  DEVICE READY':'DEFUSED  ·  SITE SECURED'
+   updateDeviceScreen(bomb.code,codePanel.mode==='plant'?'armed':'defused')
+  }
+ }else if((codePanel.completeTimer-=dt)<=0){
+  if(codePanel.mode==='plant')plantFromPlayer()
+  else {closeCodePanel();finishRound(false,'BOMB DEFUSED')}
+ }
+}
 function takeDown(a){
  a.hp=0
  if(a===bomb.user)releaseUse()
@@ -995,6 +1076,7 @@ function takeDown(a){
   message('BOMB DROPPED')
  }
  if(a===player){
+  closeCodePanel()
   fire=aiming=false;zoom=0;keys={};state=null;damage=.3
   message('DOWN  /  SPECTATING')
  }else{
@@ -1004,7 +1086,7 @@ function takeDown(a){
 function finishRound(red,reason){
  if(over||between)return
  score[+red]++
- releaseUse();fire=aiming=false;zoom=0;keys={};between=4
+ closeCodePanel();releaseUse();fire=aiming=false;zoom=0;keys={};between=4
  outcome=reason
  const won=ruby===red
  over=score[+red]===WIN
@@ -1026,25 +1108,27 @@ function tickObjective(dt){
  if(!redAlive&&!bomb.planted){finishRound(false,'ATTACKERS DOWN');return}
  const before=clock
  clock-=dt
+ if(codePanel){animateCodePanel(dt);if(codePanel)return}
  if(!bomb.carrier&&!bomb.planted){
   const found=roster.find(a=>a.red&&a.hp>0&&a.pos.distanceTo(bomb.pos)<1.22)
   if(found){bomb.carrier=found;bomb.pos=null;message(found===player?'BOMB RECOVERED':found.name+' HAS THE BOMB')}
  }
  if(bomb.planted&&Math.floor(before)!==Math.floor(clock))sound(clock<10?940:560)
  // Manual interaction takes priority when a teammate has started a defuse.
- let user=keys.KeyG&&canUse(player)?player:null
- if(!user&&bomb.user!==player&&bomb.user&&canUse(bomb.user))user=bomb.user
+ let user=null
+ if(bomb.user!==player&&bomb.user&&canUse(bomb.user))user=bomb.user
  if(!user)user=bots.find(a=>canUse(a))||null
- if(user!==bomb.user){releaseUse();bomb.user=user}
+ if(user!==bomb.user){releaseUse();bomb.user=user;updateDeviceScreen(bomb.code,bomb.planted?'defusing':'arming')}
  const required=bomb.planted?DEFUSE:PLANT
  if(user){
   bomb.progress+=Math.min(dt,before)
   if(bomb.progress+1e-7>=required){
-   if(bomb.planted){finishRound(false,'BOMB DEFUSED');return}
+   if(bomb.planted){updateDeviceScreen(bomb.code,'defused');finishRound(false,'BOMB DEFUSED');return}
+   if(user===player){plantFromPlayer();return}
    bomb.site=siteOf(user);bomb.carrier=null;bomb.pos=user.pos.clone();bomb.pos.y=0
-   bomb.planted=true;clock=FUSE;releaseUse()
+ bomb.planted=true;clock=FUSE;releaseUse();updateDeviceScreen(bomb.code,'armed')
    for(const a of bots)a.guard=guardPoint(a,bomb.site)
-   message('BOMB PLANTED  /  '+siteName(bomb.site));sound(700)
+   message('PHONE PLANTED  /  '+siteName(bomb.site));sound(700)
    return
   }
  }
@@ -1057,7 +1141,7 @@ function updateObjectiveHUD(){
  const carry=bomb.carrier===player,alive=hp>0
  const eye=watching?.pos||p
  const distance=bomb.pos?Math.round(eye.distanceTo(bomb.pos)):0
- const title=bomb.planted?'BOMB AT '+siteName(bomb.site)+'  ·  '+distance+' m':!bomb.carrier?'BOMB DROPPED':carry?'CARRYING BOMB':ruby?'ESCORT '+bomb.carrier.name:'DEFEND A + B'
+ const title=bomb.planted?'PHONE AT '+siteName(bomb.site)+'  ·  '+distance+' m':!bomb.carrier?'PHONE DROPPED':carry?'CARRYING PHONE':ruby?'ESCORT '+bomb.carrier.name:'DEFEND A + B'
  $('mission').textContent=title
  $('mission').classList.toggle('urgent',bomb.planted)
  $('sapphireCount').textContent=teamCount(false)
@@ -1066,11 +1150,11 @@ function updateObjectiveHUD(){
  $('task').textContent=ruby?'Plant at A or B, then defend the bomb.':'Protect A and B. Defuse any planted bomb.'
  const work=bomb.user
  let hint=''
- if(!between&&alive&&canUse(player))hint='<kbd>G</kbd> HOLD TO '+(bomb.planted?'DEFUSE':'PLANT AT '+siteName(siteOf(player)))
- else if(!between&&alive&&!state&&((carry&&siteOf(player)>=0)||(bomb.planted&&!ruby&&p.distanceTo(bomb.pos)<1.85)))hint='STOP MOVING TO '+(carry?'PLANT':'DEFUSE')
+ if(!between&&alive&&canUse(player))hint='<kbd>G</kbd> ENTER '+(bomb.planted?'REVERSE CODE TO DEFUSE':'ARM CODE TO PLANT AT '+siteName(siteOf(player)))
+ else if(!between&&alive&&!state&&((carry&&siteOf(player)>=0)||(bomb.planted&&!ruby&&p.distanceTo(bomb.pos)<1.85)))hint='STOP MOVING TO '+(carry?'ENTER ARM CODE':'ENTER REVERSE CODE')
  if(!alive||bomb.user===player)$('prompt').textContent=''
  else if(hint)$('prompt').innerHTML=hint
- $('use').hidden=!work||!!between
+ $('use').hidden=!work||!!between||!!codePanel
  if(work){
   $('useText').textContent=(work===player?'YOU':work.name)+(bomb.planted?' · DEFUSING':' · PLANTING')
   $('useBar').style.width=100*bomb.progress/(bomb.planted?DEFUSE:PLANT)+'%'
@@ -1321,6 +1405,11 @@ addEventListener('resize',()=>inspection.dirty=true)
 onkeydown=e=>{
  if(e.code==='Tab')e.preventDefault()
  if(e.repeat)return
+ if(codePanel){
+  e.preventDefault()
+  if(e.code==='Escape'){closeCodePanel();return}
+  return
+ }
  if(e.code==='KeyV'){$('floorPlan').hidden=true;toggleStudio();return}
  if(inspection.open){
   if(e.code==='Escape')toggleStudio()
@@ -1334,11 +1423,15 @@ onkeydown=e=>{
  if(active&&['1','2','3','4'].includes(e.key)){swap(+e.key-1);return}
  if(e.code==='KeyT'){changeTeam();return}
  if(e.code==='KeyH'){if(active){pause();$('guide').hidden=false}else $('guide').hidden=!$('guide').hidden;$('teams').hidden=$('guide').hidden;idle=false;return}
+ if(e.code==='KeyG'&&playing()){
+  if(bomb.planted&&canUse(player)){keys.KeyG=true;openCodePanel('defuse');return}
+  if(!bomb.planted&&bomb.carrier===player&&canUse(player)){keys.KeyG=true;openCodePanel('plant');return}
+ }
  if(e.code==='Escape'&&active)pause()
  if(['1','2','3'].includes(e.key)&&!active&&(!started||over)){hero=+e.key-1;spawn();message(heroes[hero][0]);return}
  if(playing()){keys[e.code]=true;action(e.code)}
 }
-onkeyup=e=>{keys[e.code]=false;if(e.code==='Tab')$('floorPlan').hidden=true}
+onkeyup=e=>{keys[e.code]=false;if(e.code==='KeyG'&&codePanel?.phase==='active')closeCodePanel();if(e.code==='Tab')$('floorPlan').hidden=true}
 onwheel=e=>{
  if(!inspection.open){swap((slot+Math.sign(e.deltaY)+4)%4);return}
  inspection.scale=clamp(inspection.scale*Math.exp(-e.deltaY*.0015),.64,3)
